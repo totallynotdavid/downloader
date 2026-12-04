@@ -104,9 +104,12 @@ turns prompts off:
 For several URLs and for `@user`, `meta.failed` lists each post that failed with
 its `url`, `code` and `message`.
 
-`NO_COLOR` turns colors off. `--debug`, or `DOWNLOADER_DEBUG=1`, prints debug
-lines. A prompt opens only when stdin and stderr are terminals and `CI` is
-unset.
+An error names the host that failed, never the full URL: media URLs carry signed
+tokens. A site that answers 401 or 403 fails with `refused`.
+
+`NO_COLOR` turns colors off. `--debug`, or `DOWNLOADER_DEBUG=1`, prints each
+request as method, host, path, status and time, without the query string. A
+prompt opens only when stdin and stderr are terminals and `CI` is unset.
 
 ## Updates
 
