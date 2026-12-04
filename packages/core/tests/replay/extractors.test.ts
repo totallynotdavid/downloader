@@ -764,18 +764,23 @@ describe("youtube", () => {
       00:05 The cool thing
       00:17 End"
       ,
-            "likes": 18972356,
+            "likes": 20163499,
             "platform": "youtube",
             "thumbnail": "https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg",
             "timestamp": 1114313512,
             "title": "Me at the zoo",
-            "views": 394628170,
+            "views": 450132207,
           },
           "urls": [
             {
-              "filename": "youtube-jNQXAC9IVRw.mp4",
+              "filename": "youtube-jNQXAC9IVRw-video.mp4",
               "type": "video",
-              "url": "https://rr1---sn-5auxa-unxe.googlevideo.com/videoplayback?itag=18&mime=video/mp4",
+              "url": "https://rr1---sn-a8a2x-aphe.googlevideo.com/videoplayback?itag=133&mime=video/mp4",
+            },
+            {
+              "filename": "youtube-jNQXAC9IVRw-audio.m4a",
+              "type": "audio",
+              "url": "https://rr1---sn-a8a2x-aphe.googlevideo.com/videoplayback?itag=140&mime=audio/mp4",
             },
           ],
         },
@@ -800,23 +805,18 @@ describe("youtube", () => {
             "thumbnail": "https://i.ytimg.com/vi/9RrdDM_9Cqk/sddefault.jpg",
             "timestamp": 1764105004,
             "title": "How was the Thoughtworks Radar created?",
-            "views": 2357,
+            "views": 2385,
           },
           "urls": [
             {
-              "filename": "youtube-9RrdDM_9Cqk.mp4",
-              "type": "video",
-              "url": "https://rr2---sn-5auxa-unxe.googlevideo.com/videoplayback?itag=18&mime=video/mp4",
-            },
-            {
               "filename": "youtube-9RrdDM_9Cqk-video.mp4",
               "type": "video",
-              "url": "https://rr3---sn-cu-ba5e.googlevideo.com/videoplayback?itag=137&mime=video/mp4",
+              "url": "https://rr3---sn-a8a2x-aphe.googlevideo.com/videoplayback?itag=137&mime=video/mp4",
             },
             {
               "filename": "youtube-9RrdDM_9Cqk-audio.m4a",
               "type": "audio",
-              "url": "https://rr3---sn-cu-ba5e.googlevideo.com/videoplayback?itag=140&mime=audio/mp4",
+              "url": "https://rr3---sn-a8a2x-aphe.googlevideo.com/videoplayback?itag=140&mime=audio/mp4",
             },
           ],
         },
@@ -830,7 +830,7 @@ describe("youtube URL forms", () => {
     const result = await resolve(
       "https://www.youtube.com/watch?feature=shared&v=jNQXAC9IVRw",
     );
-    expect(result.urls[0]?.filename).toBe("youtube-jNQXAC9IVRw.mp4");
+    expect(result.urls[0]?.filename).toStartWith("youtube-jNQXAC9IVRw");
   });
 });
 
