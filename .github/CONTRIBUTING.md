@@ -17,7 +17,9 @@ The repository is a Bun workspace with two packages:
 - [`packages/core`](../packages/core) is the library,
   `@totallynotdavid/downloader`. It has no runtime dependencies.
 - [`packages/cli`](../packages/cli) is the command line tool,
-  `@totallynotdavid/downloader-cli`. It is private and ships as binaries that
+  `@totallynotdavid/downloader-cli`. It is private: its build bundles it and the
+  library into one Node script with no runtime dependencies, and its release
+  attaches that as a package tarball, beside standalone binaries that
   `bun build --compile` makes. It depends on the library through `workspace:*`
   and imports its built `dist/`.
 
@@ -37,13 +39,13 @@ Inside a package, `bun run test` and `bun run build` run that package alone.
 
 The [release workflow](workflows/release.yml) releases one package when you push
 a tag. The tag prefix names the package. `downloader-v1.3.0` publishes
-`packages/core` to npm and creates its GitHub release. `downloader-cli-v0.1.0`
-creates a GitHub release for `packages/cli` with a compressed binary for each
-target and a `SHA256SUMS` file. [`install.sh`](../packages/cli/install.sh)
-installs from those releases. The workflow also runs on every pull request to
-`master` and on manual runs. Those runs check both packages, pack the library
-and compile the binaries as a tag would, and skip only the npm publish and the
-GitHub release.
+`packages/core` to npm and creates its GitHub release. `downloader-cli-v0.3.0`
+creates a GitHub release for `packages/cli` with `downloader-cli.tgz`, a
+compressed binary for each target and a `SHA256SUMS` file.
+[`install.sh`](../packages/cli/install.sh) installs from those releases. The
+workflow also runs on every pull request to `master` and on manual runs. Those
+runs check both packages, pack them and compile the binaries as a tag would, and
+skip only the npm publish and the GitHub release.
 
 To release a package:
 
@@ -56,7 +58,7 @@ To release a package:
 4. Merge, then tag the merge commit and push the tag. The tag is the package
    name without its scope, then `-v<version>`.
 
-A binary bundles the library the workspace holds, so the tool can be released
+The tool bundles the library the workspace holds, so the tool can be released
 without a library release.
 
 The workflow publishes the library with npm trusted publishing. It holds no npm

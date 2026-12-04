@@ -13,9 +13,9 @@ X, Reddit, Facebook, Pinterest and Imgur. The repository holds two packages:
 npm install @totallynotdavid/downloader
 ```
 
-The command ships as a standalone binary on each `downloader-cli`
+The command ships on each `downloader-cli`
 [release](https://github.com/totallynotdavid/downloader/releases).
-[Install](packages/cli#install) shows the download.
+[Install](packages/cli#install) shows how to install it.
 
 [Contributing](.github/CONTRIBUTING.md) covers local setup and checks.
 

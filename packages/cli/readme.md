@@ -14,15 +14,29 @@ On Linux or macOS:
 curl -fsSL https://raw.githubusercontent.com/totallynotdavid/downloader/master/packages/cli/install.sh | sh
 ```
 
-The script downloads the newest binary for your system, checks it against
-`SHA256SUMS` and installs it to `~/.local/bin`. `DOWNLOADER_BIN_DIR` picks
-another directory and `DOWNLOADER_VERSION` another release.
+With Node 22.13 or newer on your `PATH`, the script installs an 80 KB Node
+script. Otherwise it installs a standalone binary, about 100 MB because it
+carries the Bun runtime. It checks the download against `SHA256SUMS` and
+installs to `~/.local/bin`. `DOWNLOADER_BIN_DIR` picks another directory,
+`DOWNLOADER_VERSION` another release, and `DOWNLOADER_BINARY=1` the binary.
 
-The binary needs no Node or Bun. Each
+With Bun or npm, install the package tarball from a release:
+
+```sh
+bun add -g https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz
+npm install -g https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz
+```
+
+To run it once without installing:
+
+```sh
+bunx --package https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz downloader @natgeo
+```
+
+Each
 [`downloader-cli` release](https://github.com/totallynotdavid/downloader/releases)
-attaches it as `downloader-<os>-<arch>.tar.gz` for Linux and macOS on x64 and
-arm64, and as `downloader-windows-x64.zip`. The binary is about 100 MB unpacked,
-because it carries the Bun runtime.
+attaches `downloader-cli.tgz`, the binaries as `downloader-<os>-<arch>.tar.gz`
+for Linux and macOS on x64 and arm64, and `downloader-windows-x64.zip`.
 
 ## Download a post
 
