@@ -1,4 +1,4 @@
-import { access, mkdir, open, rename, rm } from "node:fs/promises";
+import { access, mkdir, open, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { NetworkError } from "@totallynotdavid/downloader";
 
@@ -92,18 +92,63 @@ async function request(
 
 async function fetch_fresh(
   job: DownloadJob,
+  headers: Record<string, string>,
   idle: IdleTimer,
 ): Promise<{ res: Response; url: string }> {
   try {
-    return { res: await request(job.url, job.headers, idle), url: job.url };
+    return { res: await request(job.url, headers, idle), url: job.url };
   } catch (e) {
     const status = e instanceof NetworkError ? e.statusCode : undefined;
     if (!job.refresh || status === undefined || !EXPIRED.has(status)) throw e;
     // The re-resolve runs on the library's own timeout.
     idle.stop();
     const url = await job.refresh();
-    return { res: await request(url, job.headers, idle), url };
+    return { res: await request(url, headers, idle), url };
   }
+}
+
+async function size(path: string): Promise<number> {
+  try {
+    return (await stat(path)).size;
+  } catch {
+    return 0;
+  }
+}
+
+type Fetched = { res: Response; url: string; offset: number };
+
+// Asks for the bytes past the .part an earlier run left. Only a 206 whose
+// Content-Range starts where the .part ends continues it. A 200 is the whole
+// file, and any other range answer, 416 included, fetches the whole file again.
+async function fetch_resumed(
+  job: DownloadJob,
+  part: string,
+  idle: IdleTimer,
+): Promise<Fetched> {
+  const whole = async () => ({
+    ...(await fetch_fresh(job, job.headers, idle)),
+    offset: 0,
+  });
+  const offset = await size(part);
+  if (offset === 0) return whole();
+  let fetched: { res: Response; url: string };
+  try {
+    const range = { ...job.headers, range: `bytes=${offset}-` };
+    fetched = await fetch_fresh(job, range, idle);
+  } catch (e) {
+    if (e instanceof NetworkError && e.statusCode === 416) return whole();
+    throw e;
+  }
+  const { res } = fetched;
+  if (res.status !== 206) return { ...fetched, offset: 0 };
+  if (range_start(res) === offset) return { ...fetched, offset };
+  await res.body?.cancel();
+  return whole();
+}
+
+function range_start(res: Response): number | undefined {
+  const start = res.headers.get("content-range")?.match(/^bytes (\d+)-/)?.[1];
+  return start === undefined ? undefined : Number(start);
 }
 
 // The filename comes from the site's data, so it is reduced to one path
@@ -125,9 +170,10 @@ export async function download(
 
   await mkdir(dir, { recursive: true });
   const idle = new IdleTimer(job.idle_ms ?? IDLE_MS);
+  const part = `${path}.part`;
   try {
-    const { res, url } = await fetch_fresh(job, idle);
-    return await save(res, path, job, () => idle.touch()).catch((e) => {
+    const { res, url, offset } = await fetch_resumed(job, part, idle);
+    return await save(res, path, offset, job, () => idle.touch()).catch((e) => {
       throw idle.error(e, url);
     });
   } finally {
@@ -136,18 +182,21 @@ export async function download(
 }
 
 // Writes to a .part file and renames it when complete, so an interrupted run
-// never leaves a file that a later run would skip as already downloaded.
+// never leaves a file that a later run would skip as already downloaded. A
+// failed run keeps the .part for the next run to resume.
 async function save(
   res: Response,
   path: string,
+  offset: number,
   job: DownloadJob,
   on_chunk: () => void,
 ): Promise<DownloadResult> {
   const length = Number(res.headers.get("content-length"));
-  const total = Number.isFinite(length) && length > 0 ? length : undefined;
+  const total =
+    Number.isFinite(length) && length > 0 ? offset + length : undefined;
   const part = `${path}.part`;
-  const file = await open(part, "w");
-  let received = 0;
+  const file = await open(part, offset ? "a" : "w");
+  let received = offset;
   try {
     for await (const chunk of res.body as AsyncIterable<Uint8Array>) {
       on_chunk();
@@ -157,7 +206,7 @@ async function save(
     }
   } catch (e) {
     await file.close();
-    await rm(part, { force: true });
+    if (received === 0) await rm(part, { force: true });
     throw e;
   }
   await file.close();
