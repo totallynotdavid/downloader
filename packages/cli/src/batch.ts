@@ -6,7 +6,11 @@ import {
   save_media,
 } from "./fetch-media.ts";
 import { color, log, success, warn } from "./output.ts";
-import { type Cookies, saved_posts } from "@totallynotdavid/downloader-shared";
+import {
+  type Cookies,
+  history_key,
+  saved_posts,
+} from "@totallynotdavid/downloader-shared";
 
 export type Failed = { url: string; code: string; message: string };
 
@@ -55,7 +59,14 @@ export async function save_batch(
         session ?? options.cookies?.(),
       );
       session = cookies ?? session;
-      saved.push(await save_media(url, media, dir, cookies));
+      const post = await save_media(url, media, dir, cookies);
+      saved.push(post);
+      // A post listed twice in one batch is saved once.
+      history.set(history_key(url), {
+        url,
+        files: post.files.map((f) => f.path),
+        at: new Date().toISOString(),
+      });
     } catch (e) {
       const { code, message } = describe(e);
       if (STOPS_BATCH.has(code)) throw e;
