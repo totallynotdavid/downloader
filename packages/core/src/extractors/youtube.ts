@@ -6,25 +6,45 @@ const INNERTUBE_KEY = "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8";
 const INNERTUBE_PLAYER_URL = `https://www.youtube.com/youtubei/v1/player?key=${INNERTUBE_KEY}`;
 const INNERTUBE_NEXT_URL = `https://www.youtube.com/youtubei/v1/next?key=${INNERTUBE_KEY}`;
 
-const ANDROID_CLIENT = {
-  clientName: "ANDROID",
-  clientVersion: "21.02.35",
-  androidSdkVersion: 30,
-  hl: "en",
-  gl: "US",
-  userAgent: "com.google.android.youtube/21.02.35 (Linux; U; Android 11) gzip",
+type Client = {
+  id: string;
+  context: Record<string, string> & {
+    clientName: string;
+    clientVersion: string;
+    userAgent: string;
+  };
 };
 
-// IOS supplies direct adaptive format URLs when ANDROID returns only
-// signature-ciphered adaptive formats. IOS is best-effort.
-const IOS_CLIENT = {
-  clientName: "IOS",
-  clientVersion: "20.10.4",
-  deviceModel: "iPhone16,2",
-  hl: "en",
-  gl: "US",
-  userAgent:
-    "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X)",
+// Both clients get direct URLs that need no signature decipher and no PO
+// token. ANDROID and IOS now serve SABR-only formats, or adaptive URLs that
+// stop after about 60 seconds without a PO token.
+const IOS_PRODUCER: Client = {
+  id: "92",
+  context: {
+    clientName: "IOS_PRODUCER",
+    clientVersion: "0.147.945",
+    deviceMake: "Apple",
+    deviceModel: "iPhone16,2",
+    osName: "iPhone",
+    osVersion: "18.3.2.22D82",
+    userAgent:
+      "com.google.ios.youtubeproducer/0.147.945 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)",
+  },
+};
+
+// VISIONOS asks for a bot check unless the request carries visitorData.
+const VISIONOS: Client = {
+  id: "101",
+  context: {
+    clientName: "VISIONOS",
+    clientVersion: "1.02",
+    deviceMake: "Apple",
+    deviceModel: "RealityDevice17,1",
+    osName: "visionOS",
+    osVersion: "26.5.23O471",
+    userAgent:
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+  },
 };
 
 // The player response carries no like or comment counts. /next provides them.
@@ -110,6 +130,29 @@ function collect_formats(data: YoutubePlayerResponse | null): YoutubeFormat[] {
     ...(data.streamingData.formats || []),
     ...(data.streamingData.adaptiveFormats || []),
   ];
+}
+
+function playable(data: YoutubePlayerResponse): boolean {
+  return (
+    data.playabilityStatus?.status === "OK" &&
+    collect_formats(data).some((f) => f.url)
+  );
+}
+
+function unplayable(data: YoutubePlayerResponse): never {
+  const status = data.playabilityStatus?.status;
+  const reason = data.playabilityStatus?.reason;
+  // LOGIN_REQUIRED is the bot check, or an age gate this tool cannot pass.
+  if (status === "LOGIN_REQUIRED") {
+    throw new NetworkError(`YouTube: ${reason || "sign-in required"}`, 403);
+  }
+  if (status === "ERROR") {
+    throw new NetworkError(`YouTube: ${reason || "video unavailable"}`, 404);
+  }
+  if (status === "OK") {
+    throw new ParseError("No downloadable formats found", "youtube");
+  }
+  throw new NetworkError(`YouTube: ${reason || "video not playable"}`);
 }
 
 function select_urls(formats: YoutubeFormat[], video_id: string): MediaItem[] {
@@ -200,17 +243,19 @@ export default async function resolve(
       ...options.headers,
     };
 
-    // ANDROID is required for media. IOS, /next, and watch-page HTML are
-    // best-effort enrichments that degrade by omitting their fields.
-    const player_post = (
-      client: { clientVersion: string; userAgent: string },
-      client_name: string,
-    ) =>
-      http_post(
+    const player = async (client: Client, visitor?: string) => {
+      const res = await http_post(
         INNERTUBE_PLAYER_URL,
         JSON.stringify({
           videoId: video_id,
-          context: { client },
+          context: {
+            client: {
+              ...client.context,
+              hl: "en",
+              gl: "US",
+              ...(visitor ? { visitorData: visitor } : {}),
+            },
+          },
           contentCheckOk: true,
           racyCheckOk: true,
         }),
@@ -218,21 +263,21 @@ export default async function resolve(
           headers: {
             ...request_headers,
             "Content-Type": "application/json",
-            "User-Agent": client.userAgent,
-            "X-Youtube-Client-Name": client_name,
-            "X-Youtube-Client-Version": client.clientVersion,
+            "User-Agent": client.context.userAgent,
+            "X-Youtube-Client-Name": client.id,
+            "X-Youtube-Client-Version": client.context.clientVersion,
+            ...(visitor ? { "X-Goog-Visitor-Id": visitor } : {}),
           },
           timeout,
         },
       );
+      return (await res.json()) as YoutubePlayerResponse;
+    };
 
-    const [data, ios_data, next_data, html] = await Promise.all([
-      player_post(ANDROID_CLIENT, "3").then(
-        (r) => r.json() as Promise<YoutubePlayerResponse>,
-      ),
-      player_post(IOS_CLIENT, "5")
-        .then((r) => r.json() as Promise<YoutubePlayerResponse>)
-        .catch(() => null),
+    // The player response carries the media. /next and the watch page are
+    // best-effort enrichments that degrade by omitting their fields.
+    const [first, next_data, html] = await Promise.all([
+      player(IOS_PRODUCER),
       http_post(
         INNERTUBE_NEXT_URL,
         JSON.stringify({ videoId: video_id, context: { client: TV_CLIENT } }),
@@ -256,18 +301,15 @@ export default async function resolve(
         .catch(() => null),
     ]);
 
-    if (data.playabilityStatus?.status !== "OK") {
-      throw new ParseError(
-        data.playabilityStatus?.reason || "Video not playable",
-        "youtube",
-      );
+    let data = first;
+    const visitor = html?.match(/"VISITOR_DATA":"([^"]+)"/)?.[1];
+    if (!playable(data) && visitor) {
+      const fallback = await player(VISIONOS, visitor).catch(() => null);
+      if (fallback && playable(fallback)) data = fallback;
     }
-    if (!data.streamingData) {
-      throw new ParseError("No streaming data available", "youtube");
-    }
+    if (!playable(data)) unplayable(data);
 
-    const formats = [...collect_formats(data), ...collect_formats(ios_data)];
-    const urls = select_urls(formats, video_id);
+    const urls = select_urls(collect_formats(data), video_id);
 
     const title = data.videoDetails?.title || "YouTube video";
     const author = data.videoDetails?.author || "Unknown";
