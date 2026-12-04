@@ -35,6 +35,9 @@ downloader https://www.instagram.com/p/C9QHtY2Pbor/
 - `downloader @natgeo` opens a picker over the account's posts, with more pages
   on request. `--all`, `--limit <n>`, `--pick 1,4-6` and `--list` choose posts
   without a prompt.
+- `downloader <url> <url>...` downloads several posts, and
+  `downloader - < urls.txt` reads them from a file. A failed post does not stop
+  the others.
 - `-o <dir>` saves into a directory. Files that already exist are skipped, and a
   download is written to a `.part` file until it completes.
 - `downloader login` saves an Instagram session for blocked networks and private

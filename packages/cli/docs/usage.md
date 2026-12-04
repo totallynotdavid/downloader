@@ -12,6 +12,21 @@ skipped. A download is written to `<name>.part` and renamed when complete. When
 the media host refuses an expired URL, the post is resolved once more. A
 download fails when the server sends nothing for 30 seconds.
 
+## Download several posts
+
+```sh
+downloader https://www.instagram.com/p/C9QHtY2Pbor/ https://youtu.be/dQw4w9WgXcQ
+downloader - < urls.txt
+```
+
+Each URL is downloaded in turn. `-` reads URLs from stdin, one per line, and
+skips blank lines and lines that start with `#`. The first download starts
+before stdin ends.
+
+A post that fails to resolve or download is reported, and the rest still
+download; the command then exits 1. A block, a rate limit or a refused session
+stops the run, since every later post would fail the same way.
+
 ## Pick posts from an Instagram account
 
 ```sh
@@ -35,11 +50,8 @@ The command fails with a usage error when none of them is given and no picker
 can open.
 
 `--all` and `--limit` download each page of posts as it arrives, so the first
-files land before the account is fully listed.
-
-A post that fails to resolve or download is reported, and the rest still
-download; the command then exits 1. A block, a rate limit or a refused session
-stops the run, since every later post would fail the same way.
+files land before the account is fully listed. A failed post is handled as in
+[Download several posts](#download-several-posts).
 
 ## Log in to Instagram
 
@@ -87,8 +99,8 @@ turns prompts off:
 { "ok": false, "error": { "code": "not_logged_in", "message": "No Instagram session is saved", "hint": "Run downloader login." } }
 ```
 
-For `@user`, `meta.failed` lists each post that failed with its `url`, `code`
-and `message`.
+For several URLs and for `@user`, `meta.failed` lists each post that failed with
+its `url`, `code` and `message`.
 
 `NO_COLOR` turns colors off. `--debug`, or `DOWNLOADER_DEBUG=1`, prints debug
 lines. A prompt opens only when stdin and stderr are terminals and `CI` is
