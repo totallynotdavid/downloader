@@ -1,0 +1,16 @@
+{
+  "name": "@totallynotdavid/downloader-gui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "electrobun dev",
+    "build": "electrobun build --env=stable"
+  },
+  "dependencies": {
+    "@totallynotdavid/downloader": "workspace:*"
+  },
+  "devDependencies": {
+    "electrobun": "2.0.8"
+  }
+}

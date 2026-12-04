@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>downloader</title>
+    <link rel="stylesheet" href="index.css" />
+    <script src="index.js" type="module"></script>
+  </head>
+  <body>
+    <form id="open">
+      <input
+        id="target"
+        placeholder="Post URL, @user or Facebook page URL"
+        autofocus
+      />
+      <button>Open</button>
+    </form>
+    <p class="bar">
+      Saving to <span id="folder"></span>
+      <button id="choose" type="button">Change</button>
+    </p>
+    <p id="status"></p>
+    <section id="grid"></section>
+    <p class="bar">
+      <button id="more" type="button" hidden>Load more</button>
+      <button id="get" type="button" hidden>Download selected</button>
+    </p>
+    <ol id="queue"></ol>
+  </body>
+</html>
