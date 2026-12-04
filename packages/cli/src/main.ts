@@ -21,6 +21,7 @@ import {
   log,
   set_output,
 } from "./output.ts";
+import { start_update_check } from "./update.ts";
 
 type Command = { spec: CommandSpec; run: (argv: string[]) => Promise<number> };
 
@@ -136,10 +137,30 @@ async function dispatch(argv: string[]): Promise<number> {
   return command.run(rest);
 }
 
+// A person at a terminal sees the update notice; scripts, help and the
+// version flag do not.
+function wants_update_check(argv: string[]): boolean {
+  if (!interactive() || process.env["DOWNLOADER_NO_UPDATE_CHECK"]) return false;
+  const quick = ["--help", "-h", "--version", "-v", "help"];
+  return argv.length > 0 && !argv.some((arg) => quick.includes(arg));
+}
+
 // Returns the exit code: 0 success, 1 failure, 2 usage, 130 cancelled.
 export async function main(argv: string[]): Promise<number> {
+  set_output({
+    json: argv.includes("--json"),
+    debug: argv.includes("--debug"),
+  });
+  const finish_update_check = wants_update_check(argv)
+    ? start_update_check()
+    : undefined;
+  const code = await run(argv);
+  if (code !== 130) await finish_update_check?.();
+  return code;
+}
+
+async function run(argv: string[]): Promise<number> {
   const json = argv.includes("--json");
-  set_output({ json, debug: argv.includes("--debug") });
   try {
     return await dispatch(argv);
   } catch (e) {

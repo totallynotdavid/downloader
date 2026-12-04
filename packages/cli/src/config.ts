@@ -4,6 +4,8 @@ import { join } from "node:path";
 
 export type Config = {
   welcomed?: boolean;
+  // The newest downloader-cli release, as of checked_at.
+  update?: { checked_at: string; latest: string };
 };
 
 export type InstagramSession = {
