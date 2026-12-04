@@ -77,8 +77,8 @@ rest is convention:
 
 - Internal functions and variables use `snake_case`. Types and error classes use
   `PascalCase`.
-- The public API (`resolve`, `listInstagramPosts`) and third-party field names
-  keep their own casing.
+- The public API (`resolve`, `listInstagramPosts`, `listFacebookPosts`) and
+  third-party field names keep their own casing.
 - Imports end in `.ts`.
 - A comment states what the code cannot say. It carries no history.
 

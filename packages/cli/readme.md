@@ -2,9 +2,9 @@
 
 `downloader` saves the media of a public post from Instagram, TikTok, YouTube,
 X, Reddit, Facebook, Pinterest or Imgur to the current directory. Pass `@user`
-to list an Instagram account's posts and pick which ones to download. It needs
-no login; a saved Instagram session is used only when Instagram refuses
-anonymous access.
+or a Facebook page URL to list an account's posts and pick which ones to
+download. It needs no login; a saved Instagram session is used only when
+Instagram refuses anonymous access.
 
 ## Install
 
@@ -34,7 +34,8 @@ downloader https://www.instagram.com/p/C9QHtY2Pbor/
 
 - `downloader @natgeo` opens a picker over the account's posts, with more pages
   on request. `--all`, `--limit <n>`, `--pick 1,4-6` and `--list` choose posts
-  without a prompt.
+  without a prompt. A Facebook page URL, such as
+  `downloader https://www.facebook.com/natgeo`, works the same way.
 - `downloader <url> <url>...` downloads several posts, and
   `downloader - < urls.txt` reads them from a file. A failed post does not stop
   the others.

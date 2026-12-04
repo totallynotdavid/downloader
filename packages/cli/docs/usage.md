@@ -29,11 +29,19 @@ A post that fails to resolve or download is reported, and the rest still
 download; the command then exits 1. A block, a rate limit or a refused session
 stops the run, since every later post would fail the same way.
 
-## Pick posts from an Instagram account
+## Pick posts from an account
 
 ```sh
 downloader @natgeo
+downloader https://www.instagram.com/natgeo/
+downloader https://www.facebook.com/natgeo
 ```
+
+`@user` and an Instagram profile URL list an Instagram account. A Facebook page
+or profile URL lists that account: `facebook.com/<name>`, a tab such as
+`/<name>/videos`, `/profile.php?id=<id>` or `/people/<name>/<id>`. A post, photo
+or video URL downloads that post instead. Facebook lists only posts with a photo
+or video of their own; shares and text posts are left out.
 
 In a terminal this opens a checkbox list of the newest posts. "Load more posts…"
 fetches the next page and keeps what is already checked. Only the checked posts
@@ -81,11 +89,12 @@ key only the browser can read, so use Firefox or `--cookies` there.
 `--cookies` reads a Netscape `cookies.txt` or a JSON export from a browser
 extension. Piped input is the `sessionid` value.
 
-Requests go out without the session first. The saved session is used only when
-Instagram refuses an anonymous request, which happens on blocked networks and
-for private accounts. When Instagram refuses the saved session as well, the
-command fails with `session_refused`; run `downloader login` again. Treat the
-session as a password: anyone who holds it can act as the account.
+Requests go out without the session first, and Facebook requests never use it.
+The saved session is used only when Instagram refuses an anonymous request,
+which happens on blocked networks and for private accounts. When Instagram
+refuses the saved session as well, the command fails with `session_refused`; run
+`downloader login` again. Treat the session as a password: anyone who holds it
+can act as the account.
 
 `downloader whoami` prints the account of the saved session. `downloader logout`
 deletes it.
@@ -101,8 +110,9 @@ turns prompts off:
 { "ok": false, "error": { "code": "not_logged_in", "message": "No Instagram session is saved", "hint": "Run downloader login." } }
 ```
 
-For several URLs and for `@user`, `meta.failed` lists each post that failed with
-its `url`, `code` and `message`.
+For several URLs and for an account, `meta.failed` lists each post that failed
+with its `url`, `code` and `message`. For an account, `meta.user` names the
+account and `meta.platform` is `instagram` or `facebook`.
 
 An error names the host that failed, never the full URL: media URLs carry signed
 tokens. A site that wants a signed-in user fails with `login_required`, and one

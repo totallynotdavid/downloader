@@ -7,9 +7,10 @@ example.
    supported URL forms.
 2. [Instagram](./instagram.md) explains post resolution, account listing, and
    anonymous access.
-3. [Errors](./errors.md) explains the exported error classes and their fields.
-4. [Writing an extractor](./extractors.md) explains how to add a platform.
-5. [Tests and cassettes](./testing.md) explains replay, recording, and
+3. [Facebook](./facebook.md) explains post resolution and page listing.
+4. [Errors](./errors.md) explains the exported error classes and their fields.
+5. [Writing an extractor](./extractors.md) explains how to add a platform.
+6. [Tests and cassettes](./testing.md) explains replay, recording, and
    snapshots.
-6. [Live eval](./eval.md) explains fixture output and live checks.
-7. [Architecture](./architecture.md) maps the source modules and request path.
+7. [Live eval](./eval.md) explains fixture output and live checks.
+8. [Architecture](./architecture.md) maps the source modules and request path.

@@ -94,20 +94,21 @@ the complete `resolve` call.
 The router removes a leading `www.` and matches the remaining hostname. It also
 accepts any Pinterest subdomain. Other hostnames must match the table.
 
-| Platform  | Hostnames                          | URL examples                                                                              |
-| --------- | ---------------------------------- | ----------------------------------------------------------------------------------------- |
-| Instagram | `instagram.com`                    | `/p/<code>/`, `/reel/<code>/`, `/tv/<code>/`                                              |
-| TikTok    | `tiktok.com`, `vm.`, `vt.`         | `/@user/video/<id>`, `/@user/photo/<id>`, or a share link                                 |
-| Twitter/X | `twitter.com`, `x.com`             | `/<user>/status/<id>`                                                                     |
-| YouTube   | `youtube.com`, `youtu.be`          | `/watch?v=<id>`, `/shorts/<id>`, `/embed/<id>`, or a `youtu.be/<id>` URL                  |
-| Reddit    | `reddit.com`, `redd.it`            | `/r/<sub>/comments/<id>/`, `/r/<sub>/s/<token>`, `/gallery/<id>`, or a `redd.it/<id>` URL |
-| Facebook  | `facebook.com`, `fb.com`           | A video, photo, or share URL                                                              |
-| Imgur     | `imgur.com`, `i.imgur.com`         | An image, album, or gallery URL                                                           |
-| Pinterest | `pinterest.com`, `*.pinterest.com` | `/pin/<id>/` or `/pin/<slug>--<id>/`                                                      |
+| Platform  | Hostnames                                          | URL examples                                                                              |
+| --------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Instagram | `instagram.com`                                    | `/p/<code>/`, `/reel/<code>/`, `/tv/<code>/`                                              |
+| TikTok    | `tiktok.com`, `vm.`, `vt.`                         | `/@user/video/<id>`, `/@user/photo/<id>`, or a share link                                 |
+| Twitter/X | `twitter.com`, `x.com`                             | `/<user>/status/<id>`                                                                     |
+| YouTube   | `youtube.com`, `youtu.be`                          | `/watch?v=<id>`, `/shorts/<id>`, `/embed/<id>`, or a `youtu.be/<id>` URL                  |
+| Reddit    | `reddit.com`, `redd.it`                            | `/r/<sub>/comments/<id>/`, `/r/<sub>/s/<token>`, `/gallery/<id>`, or a `redd.it/<id>` URL |
+| Facebook  | `facebook.com`, `m.`, `web.`, `fb.com`, `fb.watch` | A post, photo, or video URL; see [Facebook](./facebook.md)                                |
+| Imgur     | `imgur.com`, `i.imgur.com`                         | An image, album, or gallery URL                                                           |
+| Pinterest | `pinterest.com`, `*.pinterest.com`                 | `/pin/<id>/` or `/pin/<slug>--<id>/`                                                      |
 
 `resolve` accepts a post URL, not an account URL. Use
 [`listInstagramPosts`](./instagram.md#list-an-accounts-posts) for Instagram
-account pages.
+accounts and [`listFacebookPosts`](./facebook.md#list-an-accounts-posts) for
+Facebook pages and profiles.
 
 ## Request failures
 

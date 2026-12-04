@@ -34,8 +34,8 @@ for (const item of result.urls) {
 the media host. `result.meta` contains the post metadata.
 
 The supported platform URL forms are listed in
-[Using the library](docs/usage.md). Instagram account listing is available
-through `listInstagramPosts`.
+[Using the library](docs/usage.md). `listInstagramPosts` lists an Instagram
+account's posts and `listFacebookPosts` a Facebook page's.
 
 ## Documentation
 
