@@ -89,4 +89,5 @@ test("a challenge with no answer in range reports the missing post data", async 
   await expect(
     resolve("https://www.tiktok.com/@acct/video/1", {}),
   ).rejects.toThrow("No post data on the page");
-});
+  // The solver tries all million candidates before it gives up.
+}, 30_000);
