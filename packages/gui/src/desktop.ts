@@ -25,6 +25,11 @@ function window_launchers(url: string): Launch[] {
           args: ["/d", "/s", "/c", `start "" msedge ${app}`],
           verbatim: true,
         },
+        {
+          cmd: "cmd.exe",
+          args: ["/d", "/s", "/c", `start "" ${url}`],
+          verbatim: true,
+        },
       ];
     case "darwin":
       return [
