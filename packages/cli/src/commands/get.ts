@@ -2,7 +2,8 @@ import { resolve as resolve_path } from "node:path";
 import { createInterface } from "node:readline";
 import { type CommandSpec, parse, UsageError } from "../args.ts";
 import { report, save_batch } from "../batch.ts";
-import { resolve_url, save_media } from "../fetch-media.ts";
+import { saved_posts } from "@totallynotdavid/downloader-shared";
+import { already_saved, resolve_url, save_media } from "../fetch-media.ts";
 import { json_ok, spin } from "../output.ts";
 
 export const OUT_FLAG = {
@@ -67,6 +68,11 @@ export async function run_get(argv: string[]): Promise<number> {
 
 // One URL keeps the plain envelope: its failure is the command's error.
 async function get_one(url: string, dir: string, json: boolean) {
+  const kept = await already_saved(url, dir, await saved_posts());
+  if (kept) {
+    if (json) json_ok(kept);
+    return 0;
+  }
   const spinner = spin("Resolving");
   const { media, cookies } = await resolve_url(url).finally(() =>
     spinner.stop(),

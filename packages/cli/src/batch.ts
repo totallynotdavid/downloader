@@ -1,7 +1,12 @@
 import { describe } from "./errors.ts";
-import { resolve_url, type Saved, save_media } from "./fetch-media.ts";
+import {
+  already_saved,
+  resolve_url,
+  type Saved,
+  save_media,
+} from "./fetch-media.ts";
 import { color, log, success, warn } from "./output.ts";
-import type { Cookies } from "@totallynotdavid/downloader-shared";
+import { type Cookies, saved_posts } from "@totallynotdavid/downloader-shared";
 
 export type Failed = { url: string; code: string; message: string };
 
@@ -35,9 +40,15 @@ export async function save_batch(
   const failed: Failed[] = [];
   let tried = 0;
   let session: Cookies | undefined;
+  const history = await saved_posts();
   for await (const url of urls) {
     const total = options.total();
     log(color.dim(`[${++tried}${total ? `/${total}` : ""}] ${url}`));
+    const kept = await already_saved(url, dir, history);
+    if (kept) {
+      saved.push(kept);
+      continue;
+    }
     try {
       const { media, cookies } = await resolve_url(
         url,

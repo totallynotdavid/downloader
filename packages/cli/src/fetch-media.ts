@@ -1,7 +1,12 @@
+import { stat } from "node:fs/promises";
+import { dirname } from "node:path";
 import { type MediaResult, resolve } from "@totallynotdavid/downloader";
 import {
   type Cookies,
   download,
+  history_key,
+  remember,
+  type Saved as Remembered,
   with_session,
 } from "@totallynotdavid/downloader-shared";
 import { color, format_bytes, log, spin } from "./output.ts";
@@ -63,5 +68,30 @@ export async function save_media(
     );
     files.push(result);
   }
+  await remember(
+    url,
+    files.map((f) => f.path),
+  );
+  return { url, files };
+}
+
+// A post the history holds with every file still in dir is done and needs no
+// request. Files saved to another directory do not count: -o asks for a copy
+// there.
+export async function already_saved(
+  url: string,
+  dir: string,
+  history: Map<string, Remembered>,
+): Promise<Saved | undefined> {
+  const entry = history.get(history_key(url));
+  if (!entry || entry.files.some((path) => dirname(path) !== dir)) return;
+  const files = await Promise.all(
+    entry.files.map(async (path) => ({
+      path,
+      bytes: (await stat(path)).size,
+      skipped: true,
+    })),
+  );
+  log(`${color.dim("–")} ${url} ${color.dim("already saved, skipped")}`);
   return { url, files };
 }

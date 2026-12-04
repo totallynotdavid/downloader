@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -94,5 +94,32 @@ describe("cli", () => {
   test("login off a terminal without cookies is a usage error", async () => {
     const r = await run("login");
     expect(r.code).toBe(2);
+  });
+
+  test("a post the history holds in the output dir is skipped before any request", async () => {
+    const out = join(config_dir, "out");
+    const file = join(out, "one.jpg");
+    await mkdir(out, { recursive: true });
+    await writeFile(file, "jpeg");
+    // example.com has no extractor, so only the history can make this pass.
+    const url = "https://example.com/p/one";
+    await writeFile(
+      join(config_dir, "history.jsonl"),
+      `${JSON.stringify({ url, files: [file], at: "2026-12-04T00:00:00Z" })}\n`,
+    );
+
+    const kept = await run(`${url}/?utm=x`, "-o", out, "--json");
+    expect(kept.code).toBe(0);
+    expect(JSON.parse(kept.stdout).data).toEqual({
+      url: `${url}/?utm=x`,
+      files: [{ path: file, bytes: 4, skipped: true }],
+    });
+
+    const batch = await run(url, url, "-o", out);
+    expect(batch.code).toBe(0);
+    expect(batch.stderr).toContain("Saved 2 files from 2 posts");
+
+    const elsewhere = await run(url, "-o", join(config_dir, "elsewhere"));
+    expect(elsewhere.code).not.toBe(0);
   });
 });
