@@ -60,8 +60,7 @@ the method, URL, and request body, so changing a request body misses the old
 cassette. Replay returns a synthetic 504 for a missing cassette instead of
 fetching it.
 
-Recording keeps `Set-Cookie` only for Reddit because its extractor reads the
-anonymous priming cookie. Snapshots remove query strings so signed CDN
+Recording drops `Set-Cookie`. Snapshots remove query strings so signed CDN
 parameters do not create noise.
 
 ## Record
@@ -76,8 +75,8 @@ matching setting wins:
 | `GEONODE_USERNAME` and `GEONODE_PASSWORD`   | Use the Geonode residential gateway.                             |
 
 The `record` script loads a repository-root `.env` file. It chooses one sticky
-residential exit for the process. Reddit is recorded directly because its
-cookie-priming request rejects the residential exits.
+residential exit for the process. Reddit is recorded directly because it answers
+the residential exits with 403.
 
 Without a proxy setting, recording stops before its first request:
 

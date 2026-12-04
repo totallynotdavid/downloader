@@ -47,11 +47,16 @@ seconds. `filename` is a suggested name, not a guarantee about the media format.
 A post can return more than one item. Galleries and carousels return one item
 per image. Facebook can return separate video and audio items. YouTube can
 return separate video-only and audio-only items when no single stream has the
-best video quality.
+best video quality. Reddit returns separate video and audio items when its embed
+page lists no combined MP4.
+
+A Reddit post that links to another supported site returns that site's result.
 
 ## Download the media
 
-Pass `result.headers` to each media request.
+Pass `result.headers` to each media request. Request YouTube media in `Range`
+chunks of at most 10 MiB: its media server sends about 30 KB/s for a request
+without a `Range` header or with a larger range.
 
 ```typescript
 import { writeFile } from "node:fs/promises";
@@ -89,16 +94,16 @@ the complete `resolve` call.
 The router removes a leading `www.` and matches the remaining hostname. It also
 accepts any Pinterest subdomain. Other hostnames must match the table.
 
-| Platform  | Hostnames                          | URL examples                                                             |
-| --------- | ---------------------------------- | ------------------------------------------------------------------------ |
-| Instagram | `instagram.com`                    | `/p/<code>/`, `/reel/<code>/`, `/tv/<code>/`                             |
-| TikTok    | `tiktok.com`, `vm.`, `vt.`         | `/@user/video/<id>`, `/@user/photo/<id>`, or a share link                |
-| Twitter/X | `twitter.com`, `x.com`             | `/<user>/status/<id>`                                                    |
-| YouTube   | `youtube.com`, `youtu.be`          | `/watch?v=<id>`, `/shorts/<id>`, `/embed/<id>`, or a `youtu.be/<id>` URL |
-| Reddit    | `reddit.com`, `redd.it`            | A post permalink                                                         |
-| Facebook  | `facebook.com`, `fb.com`           | A video, photo, or share URL                                             |
-| Imgur     | `imgur.com`, `i.imgur.com`         | An image, album, or gallery URL                                          |
-| Pinterest | `pinterest.com`, `*.pinterest.com` | `/pin/<id>/` or `/pin/<slug>--<id>/`                                     |
+| Platform  | Hostnames                          | URL examples                                                                              |
+| --------- | ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| Instagram | `instagram.com`                    | `/p/<code>/`, `/reel/<code>/`, `/tv/<code>/`                                              |
+| TikTok    | `tiktok.com`, `vm.`, `vt.`         | `/@user/video/<id>`, `/@user/photo/<id>`, or a share link                                 |
+| Twitter/X | `twitter.com`, `x.com`             | `/<user>/status/<id>`                                                                     |
+| YouTube   | `youtube.com`, `youtu.be`          | `/watch?v=<id>`, `/shorts/<id>`, `/embed/<id>`, or a `youtu.be/<id>` URL                  |
+| Reddit    | `reddit.com`, `redd.it`            | `/r/<sub>/comments/<id>/`, `/r/<sub>/s/<token>`, `/gallery/<id>`, or a `redd.it/<id>` URL |
+| Facebook  | `facebook.com`, `fb.com`           | A video, photo, or share URL                                                              |
+| Imgur     | `imgur.com`, `i.imgur.com`         | An image, album, or gallery URL                                                           |
+| Pinterest | `pinterest.com`, `*.pinterest.com` | `/pin/<id>/` or `/pin/<slug>--<id>/`                                                      |
 
 `resolve` accepts a post URL, not an account URL. Use
 [`listInstagramPosts`](./instagram.md#list-an-accounts-posts) for Instagram
