@@ -92,7 +92,7 @@ accepts any Pinterest subdomain. Other hostnames must match the table.
 | Platform  | Hostnames                          | URL examples                                                             |
 | --------- | ---------------------------------- | ------------------------------------------------------------------------ |
 | Instagram | `instagram.com`                    | `/p/<code>/`, `/reel/<code>/`, `/tv/<code>/`                             |
-| TikTok    | `tiktok.com`                       | `/@user/video/<id>`, `/@user/photo/<id>`                                 |
+| TikTok    | `tiktok.com`, `vm.`, `vt.`         | `/@user/video/<id>`, `/@user/photo/<id>`, or a share link                |
 | Twitter/X | `twitter.com`, `x.com`             | `/<user>/status/<id>`                                                    |
 | YouTube   | `youtube.com`, `youtu.be`          | `/watch?v=<id>`, `/shorts/<id>`, `/embed/<id>`, or a `youtu.be/<id>` URL |
 | Reddit    | `reddit.com`, `redd.it`            | A post permalink                                                         |
