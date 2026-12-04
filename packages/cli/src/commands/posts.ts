@@ -164,16 +164,31 @@ async function prompt(pager: Pager): Promise<Post[]> {
     .map((i) => pager.posts[i] as Post);
 }
 
-async function choose(pager: Pager, choice: Selection): Promise<Post[]> {
+// Yields posts as pages arrive, so --all starts downloading before the
+// account is fully listed.
+async function* stream(pager: Pager, count: number): AsyncGenerator<Post> {
+  let next = 0;
+  while (next < count) {
+    if (next === pager.posts.length) {
+      if (pager.done) return;
+      await pager.more();
+      continue;
+    }
+    yield pager.posts[next++] as Post;
+  }
+}
+
+async function choose(
+  pager: Pager,
+  choice: Selection,
+): Promise<AsyncIterable<Post> | Post[]> {
   switch (choice.kind) {
     case "prompt":
       return prompt(pager);
     case "all":
-      await pager.fill(Number.POSITIVE_INFINITY);
-      return pager.posts;
+      return stream(pager, Number.POSITIVE_INFINITY);
     case "limit":
-      await pager.fill(choice.count);
-      return pager.posts.slice(0, choice.count);
+      return stream(pager, choice.count);
     case "pick": {
       await pager.fill(Math.max(...choice.numbers));
       const missing = choice.numbers.filter((n) => n > pager.posts.length);
@@ -220,16 +235,12 @@ export async function run_posts(argv: string[]): Promise<number> {
   }
 
   const posts = await choose(pager, choice);
-  if (posts.length === 0) {
-    log("No posts selected.");
-    if (flags["json"]) json_ok([], { user: handle });
-    return 0;
-  }
-
   const saved: Saved[] = [];
   const failed: Failed[] = [];
-  for (const [i, post] of posts.entries()) {
-    log(color.dim(`[${i + 1}/${posts.length}] ${post.url}`));
+  let i = 0;
+  for await (const post of posts) {
+    const total = progress_total(posts, pager, choice);
+    log(color.dim(`[${++i}${total ? `/${total}` : ""}] ${post.url}`));
     try {
       const { media, cookies } = await resolve_url(post.url, pager.cookies);
       saved.push(await save_media(post.url, media, dir, cookies));
@@ -240,6 +251,11 @@ export async function run_posts(argv: string[]): Promise<number> {
       failed.push({ url: post.url, code, message });
     }
   }
+  if (i === 0) {
+    log("No posts selected.");
+    if (flags["json"]) json_ok([], { user: handle });
+    return 0;
+  }
   const count = saved.reduce((n, s) => n + s.files.length, 0);
   success(
     `Saved ${count} file${count === 1 ? "" : "s"} from ${plural(saved.length, "post")} to ${dir}`,
@@ -247,6 +263,20 @@ export async function run_posts(argv: string[]): Promise<number> {
   if (failed.length) warn(`${plural(failed.length, "post")} failed`);
   if (flags["json"]) json_ok(saved, { user: handle, failed });
   return failed.length ? 1 : 0;
+}
+
+// A streamed selection knows its total only once the account is fully listed
+// or a --limit caps it.
+function progress_total(
+  posts: AsyncIterable<Post> | Post[],
+  pager: Pager,
+  choice: Selection,
+): number | undefined {
+  if (Array.isArray(posts)) return posts.length;
+  const cap = choice.kind === "limit" ? choice.count : undefined;
+  if (pager.done)
+    return Math.min(cap ?? pager.posts.length, pager.posts.length);
+  return cap;
 }
 
 function plural(n: number, noun: string): string {
