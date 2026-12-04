@@ -20,23 +20,9 @@ carries the Bun runtime. It checks the download against `SHA256SUMS` and
 installs to `~/.local/bin`. `DOWNLOADER_BIN_DIR` picks another directory,
 `DOWNLOADER_VERSION` another release, and `DOWNLOADER_BINARY=1` the binary.
 
-With Bun or npm, install the package tarball from a release:
-
-```sh
-bun add -g https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz
-npm install -g https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz
-```
-
-To run it once without installing:
-
-```sh
-bunx --package https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz downloader @natgeo
-```
-
-Each
+On Windows, download `downloader-windows-x64.zip` from the newest
 [`downloader-cli` release](https://github.com/totallynotdavid/downloader/releases)
-attaches `downloader-cli.tgz`, the binaries as `downloader-<os>-<arch>.tar.gz`
-for Linux and macOS on x64 and arm64, and `downloader-windows-x64.zip`.
+and put `downloader.exe` on your `PATH`.
 
 ## Download a post
 
