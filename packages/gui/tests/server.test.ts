@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtemp, rm, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { request as http_request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -110,6 +110,37 @@ describe("gui server", () => {
     const data = JSON.parse(frame.split("data: ")[1]!);
     expect(data).toMatchObject({ url: "https://example.com/p/none", files: 0 });
     expect(data.error).toBeString();
+    await reader.cancel();
+  });
+
+  test("skips a saved post only in the folder that holds its files", async () => {
+    const url = "https://example.com/p/kept";
+    const kept = join(dir, "kept");
+    await mkdir(kept, { recursive: true });
+    await mkdir(join(dir, "config"), { recursive: true });
+    await writeFile(join(kept, "one.jpg"), "jpeg");
+    await writeFile(
+      join(dir, "config", "history.jsonl"),
+      `${JSON.stringify({ url, files: [join(kept, "one.jpg")], at: "2026-12-04T00:00:00Z" })}\n`,
+    );
+    const res = await fetch(
+      `${base}/events?token=${encodeURIComponent(token)}`,
+    );
+    const reader = res.body!.getReader();
+    await reader.read();
+    const finished = async () => {
+      const frame = new TextDecoder().decode((await reader.read()).value);
+      return JSON.parse(frame.split("data: ")[1]!);
+    };
+
+    await call("set_folder", { path: kept });
+    await call("download", { urls: [url] });
+    expect(await finished()).toEqual({ url, files: 1, skipped: true });
+
+    // example.com has no extractor, so a copy elsewhere fails to resolve.
+    await call("set_folder", { path: join(dir, "elsewhere") });
+    await call("download", { urls: [url] });
+    expect((await finished()).error).toBeString();
     await reader.cancel();
   });
 });

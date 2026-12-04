@@ -1,6 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
-import { resolve as resolve_path } from "node:path";
+import { dirname, resolve as resolve_path } from "node:path";
 import {
   BlockedError,
   getInstagramViewer,
@@ -52,12 +52,13 @@ export function create_app(emit: Emit, start_folder: string): Handlers {
 
   // Downloads posts one at a time, the way the CLI does, so listing and
   // downloading stay clear of Instagram's rate limit. A post the history
-  // holds with its files on disk is skipped before any request.
+  // holds with its files in the chosen folder is skipped before any request;
+  // another folder gets a copy, as with the CLI's -o.
   async function save(urls: string[]) {
     const saved = await saved_posts();
     for (const url of urls) {
       const done = saved.get(history_key(url));
-      if (done) {
+      if (done?.files.every((path) => dirname(path) === folder)) {
         emit("finished", { url, files: done.files.length, skipped: true });
         continue;
       }
