@@ -23,6 +23,17 @@ const server = Bun.serve({
     if (path === "/fresh") return new Response(BODY);
     if (path === "/expired") return new Response("gone", { status: 403 });
     if (path === "/missing") return new Response("no", { status: 404 });
+    if (path === "/silent") return new Promise<Response>(() => {});
+    if (path === "/stall") {
+      // One chunk, then the connection stays open with nothing more.
+      return new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode("first"));
+          },
+        }),
+      );
+    }
     return new Response("?", { status: 500 });
   },
 });
@@ -108,6 +119,34 @@ describe("download", () => {
     );
     expect(result.path).toBe(join(dir, "x_y.bin"));
     expect(await readdir(dir)).toEqual(["x_y.bin"]);
+  });
+
+  test("gives up on a server that never answers", async () => {
+    const job = {
+      url: `${base}/silent`,
+      filename: "e.bin",
+      headers: {},
+      idle_ms: 200,
+    };
+    await expect(download(job, dir)).rejects.toMatchObject({
+      name: "NetworkError",
+      statusCode: 408,
+    });
+    expect(await readdir(dir)).toEqual([]);
+  });
+
+  test("gives up on a body that stops arriving", async () => {
+    const job = {
+      url: `${base}/stall`,
+      filename: "f.bin",
+      headers: {},
+      idle_ms: 200,
+    };
+    await expect(download(job, dir)).rejects.toMatchObject({
+      name: "NetworkError",
+      statusCode: 408,
+    });
+    expect(await readdir(dir)).toEqual([]);
   });
 
   test("an interrupted write leaves no file behind", async () => {
