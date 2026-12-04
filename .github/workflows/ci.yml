@@ -39,8 +39,8 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - run: bun run test:coverage
+      - run: bun run --filter './packages/core' test:coverage
 
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 #v7.1.1
         with:
-          file: ./coverage/lcov.info
+          file: ./packages/core/coverage/lcov.info
