@@ -12,16 +12,22 @@ bun install --frozen-lockfile
 
 ## Checks
 
-The repository is a Bun workspace with two packages:
+The repository is a Bun workspace. `apps/` holds what a user runs, `packages/`
+the code the apps share:
 
 - [`packages/core`](../packages/core) is the library,
   `@totallynotdavid/downloader`. It has no runtime dependencies.
-- [`packages/cli`](../packages/cli) is the command line tool,
+- [`packages/shared`](../packages/shared) holds the accounts, session, config,
+  download and history code of the apps. It is private.
+- [`apps/cli`](../apps/cli) is the command line tool,
   `@totallynotdavid/downloader-cli`. It is private: its build bundles it and the
   library into one Node script with no runtime dependencies, and its release
   attaches that as a package tarball, beside standalone binaries that
   `bun build --compile` makes. It depends on the library through `workspace:*`
   and imports its built `dist/`.
+- [`apps/windows`](../apps/windows) is the Windows app, in C# with the .NET SDK
+  outside the Bun workspace. Its [readme](../apps/windows/readme.md) covers the
+  build and the tests.
 
 Run `bun run check` at the root before you commit. CI runs the same script on
 every pull request. It lints the whole repository, then checks the library
@@ -30,7 +36,7 @@ before the tool, because the tool's typecheck reads the library's build.
 ```sh
 bun run check      # lint, then typecheck, test and build each package
 bun run fix        # safe oxlint fixes, then oxfmt formats every file
-bun run test       # tests of both packages
+bun run test       # tests of every package
 ```
 
 Inside a package, `bun run test` and `bun run build` run that package alone.
@@ -40,9 +46,9 @@ Inside a package, `bun run test` and `bun run build` run that package alone.
 The [release workflow](workflows/release.yml) releases one package when you push
 a tag. The tag prefix names the package. `downloader-v1.3.0` publishes
 `packages/core` to npm and creates its GitHub release. `downloader-cli-v0.3.0`
-creates a GitHub release for `packages/cli` with `downloader-cli.tgz`, a
-compressed binary for each target and a `SHA256SUMS` file.
-[`install.sh`](../packages/cli/install.sh) installs from those releases. The
+creates a GitHub release for `apps/cli` with `downloader-cli.tgz`, a compressed
+binary for each target and a `SHA256SUMS` file.
+[`install.sh`](../apps/cli/install.sh) installs from those releases. The
 workflow also runs on every pull request to `master` and on manual runs. Those
 runs check both packages, pack them and compile the binaries as a tag would, and
 skip only the npm publish and the GitHub release.
@@ -104,4 +110,5 @@ instagram: add account post listing
 - [Writing an extractor](../packages/core/docs/extractors.md)
 - [Tests and cassettes](../packages/core/docs/testing.md)
 - [Live eval](../packages/core/docs/eval.md)
-- [Command line tool](../packages/cli/readme.md)
+- [Command line tool](../apps/cli/readme.md)
+- [Windows app](../apps/windows/readme.md)

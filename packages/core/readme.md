@@ -7,7 +7,7 @@ responses; it does not download files or run a browser. For Instagram it can use
 a session you pass in, but it never logs in itself.
 
 To download from the terminal, use the command line tool,
-[`@totallynotdavid/downloader-cli`](https://github.com/totallynotdavid/downloader/tree/master/packages/cli#readme).
+[`@totallynotdavid/downloader-cli`](https://github.com/totallynotdavid/downloader/tree/master/apps/cli#readme).
 
 ## Install
 
