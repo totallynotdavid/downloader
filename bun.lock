@@ -14,7 +14,10 @@
     "packages/cli": {
       "name": "@totallynotdavid/downloader-cli",
       "version": "0.2.0",
-      "dependencies": {
+      "bin": {
+        "downloader": "dist/downloader.js",
+      },
+      "devDependencies": {
         "@inquirer/prompts": "^8.8.1",
         "@totallynotdavid/downloader": "workspace:*",
         "yocto-spinner": "^1.2.2",
