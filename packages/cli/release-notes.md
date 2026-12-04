@@ -1,44 +1,27 @@
-@totallynotdavid/downloader-cli 0.2.0 is out.
+@totallynotdavid/downloader-cli 0.3.0 is out.
 
-This release comes a day after 0.1.0. It makes the download smaller, adds an
-install script and fixes three defects.
+This release comes the same day as 0.2.0. It changes how the tool is installed,
+not what it does.
 
-The binaries now ship compressed: `downloader-<os>-<arch>.tar.gz` for Linux and
-macOS, `downloader-windows-x64.zip` for Windows. The Linux x64 download drops
-from 109 MB to 51 MB, macOS arm64 from 89 MB to 40 MB. Unpacked, the binary is
-still about 100 MB, because it carries the Bun runtime; the tool's own code is
-82 KB.
+The standalone binary is about 100 MB because it embeds the Bun runtime; the
+tool itself is 80 KB. Most people who want this tool already have Node, so each
+release now also attaches `downloader-cli.tgz`, a 33 KB package that holds the
+tool as one Node script with no dependencies. It runs on Node 22.13 or newer. It
+is not published to npm.
 
-`install.sh` installs the newest binary for Linux or macOS into `~/.local/bin`
-and checks it against `SHA256SUMS`:
+`install.sh` now installs that script when Node 22.13 or newer is on your
+`PATH`, and the binary otherwise. `DOWNLOADER_BINARY=1` installs the binary
+anyway.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/totallynotdavid/downloader/master/packages/cli/install.sh | sh
-```
-
-`downloader @user --all`, `--limit` and `--pick` no longer stop at the first
-post that fails. The failed post is reported, the others download, and the
-command exits 1. `--json` lists the failures in `meta.failed`. A block, a rate
-limit or a refused session still stops the run.
-
-A filename that a site's data supplies is reduced to a single safe path segment,
-so a file is always written inside the `-o` directory.
-
-When Instagram refuses the saved session as well as the anonymous request, the
-error is now `session_refused` with a hint to log in again, instead of the
-anonymous block hint.
-
-## Breaking changes
-
-The release assets changed name and format. A script that downloaded
-`downloader-linux-x64` must fetch `downloader-linux-x64.tar.gz` and unpack it:
+With Bun or npm, install the tarball from its URL:
 
 ```sh
-# 0.1.0
-curl -fLo downloader .../downloader-cli-v0.1.0/downloader-linux-x64
-# 0.2.0
-curl -fL .../downloader-cli-v0.2.0/downloader-linux-x64.tar.gz | tar -xz
+bun add -g https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz
+npm install -g https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz
+bunx --package https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz downloader @natgeo
 ```
+
+The binaries and their asset names are unchanged.
 
 ## Known problems
 
@@ -46,6 +29,10 @@ None known.
 
 ## What to do
 
-Run the install script, or download the archive for your system from the assets
-below and put `downloader` on your `PATH`. Report problems at
-https://github.com/totallynotdavid/downloader/issues.
+Run the install script again to move from the binary to the Node script:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/totallynotdavid/downloader/master/packages/cli/install.sh | sh
+```
+
+Report problems at https://github.com/totallynotdavid/downloader/issues.
