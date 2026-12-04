@@ -25,7 +25,7 @@ let uninstall: () => void;
 
 beforeAll(async () => {
   uninstall = install_replay();
-  for (const outcome of await run_listings())
+  for (const outcome of await run_listings("instagram"))
     listings.set(outcome.label, outcome);
 });
 

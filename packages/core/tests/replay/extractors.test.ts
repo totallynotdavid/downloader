@@ -1057,6 +1057,184 @@ describe("facebook", () => {
     `);
   });
 
+  test("carousel", () => {
+    const { ok, result, error } = fixture("facebook/carousel");
+    expect({ ok, result, error }).toMatchInlineSnapshot(`
+      {
+        "error": undefined,
+        "ok": true,
+        "result": {
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          },
+          "meta": {
+            "author": "Universidad Nacional Mayor de San Marcos",
+            "description": 
+      "🌎🤝 ¡San Marcos fortalece la cooperación internacional con miras a APEC 2034!
+
+      🏛️ La rectora Jeri Ramón Ruffner inauguró la jornada de la Cátedra APEC Ciudadano, que reunió a Mauricio Torres Córdova, encargado de negocios de la Embajada de México; Alfonso Velásquez Tuesta, exministro de la Producción; Enrique Cornejo Ramírez, director académico de la cátedra; y Gustavo Chao-Jui Lu, representante de la Oficina Económica y Cultural de Taipéi en el Perú.
+
+      💡 El encuentro abordó las oportunidades de integración económica, innovación tecnológica y desarrollo productivo entre América Latina y Asia-Pacífico, y culminó con el estreno en el Perú del documental La odisea del chip.
+
+      Lee la nota completa aquí 👇 
+      https://www.unmsm.edu.pe/noticias-y-eventos/noticias/noticia-detalle/san-marcos-fortalece-la-cooperacion-internacional-a-traves-de-la-catedra-apec-ciudadano-con-miras-al-2034
+
+      Fotos: Kenni Romero"
+      ,
+            "platform": "facebook",
+            "timestamp": 1796313968,
+            "title": 
+      "🌎🤝 ¡San Marcos fortalece la cooperación internacional con miras a APEC 2034!
+
+      🏛️ La rectora Jeri Ramón Ruffner inauguró la jornada de la Cátedra APEC Ciudadano, que reunió a Mauricio Torres Córdova, encargado de negocios de la Embajada de México; Alfonso Velásquez Tuesta, exministro de la Producción; Enrique Cornejo Ramírez, director académico de la cátedra; y Gustavo Chao-Jui Lu, representante de la Oficina Económica y Cultural de Taipéi en el Perú.
+
+      💡 El encuentro abordó las oportunidades de integración económica, innovación tecnológica y desarrollo productivo entre América Latina y Asia-Pacífico, y culminó con el estreno en el Perú del documental La odisea del chip.
+
+      Lee la nota completa aquí 👇 
+      https://www.unmsm.edu.pe/noticias-y-eventos/noticias/noticia-detalle/san-marcos-fortalece-la-cooperacion-internacional-a-traves-de-la-catedra-apec-ciudadano-con-miras-al-2034
+
+      Fotos: Kenni Romero"
+      ,
+          },
+          "urls": [
+            {
+              "filename": "fb-1582270890604294.jpg",
+              "type": "image",
+              "url": "https://scontent-lim1-1.xx.fbcdn.net/v/t39.99422-6/934144347_1868384517947074_4186009799923375977_n.png",
+            },
+            {
+              "filename": "fb-1582270940604289.jpg",
+              "type": "image",
+              "url": "https://scontent-lim1-1.xx.fbcdn.net/v/t39.99422-6/933500924_2060532121327376_1370183096943053357_n.png",
+            },
+            {
+              "filename": "fb-1582270987270951.jpg",
+              "type": "image",
+              "url": "https://scontent-lim1-1.xx.fbcdn.net/v/t39.99422-6/930127139_2973405736369304_5162984096197592571_n.png",
+            },
+            {
+              "filename": "fb-1582271053937611.jpg",
+              "type": "image",
+              "url": "https://scontent-lim1-1.xx.fbcdn.net/v/t39.99422-6/933166312_942615378818042_8432550788490541743_n.png",
+            },
+            {
+              "filename": "fb-1582271107270939.jpg",
+              "type": "image",
+              "url": "https://scontent-lim1-1.xx.fbcdn.net/v/t39.99422-6/932091811_1146829444983624_4138939036210590957_n.png",
+            },
+            {
+              "filename": "fb-1582271143937602.jpg",
+              "type": "image",
+              "url": "https://scontent-lim1-1.xx.fbcdn.net/v/t39.99422-6/932494740_2221421988782676_4154022038856696462_n.png",
+            },
+            {
+              "filename": "fb-1582271253937591.jpg",
+              "type": "image",
+              "url": "https://scontent-lim1-1.xx.fbcdn.net/v/t39.99422-6/932620176_1190032583597585_8513899697235329091_n.png",
+            },
+            {
+              "filename": "fb-1582271307270919.jpg",
+              "type": "image",
+              "url": "https://scontent-lim1-1.xx.fbcdn.net/v/t39.99422-6/932960969_2432565210887844_2741350724844489221_n.png",
+            },
+            {
+              "filename": "fb-1582271353937581.jpg",
+              "type": "image",
+              "url": "https://scontent-lim1-1.xx.fbcdn.net/v/t39.99422-6/933412721_2385463012256230_5179980130283419597_n.png",
+            },
+            {
+              "filename": "fb-1582294730601910.jpg",
+              "type": "image",
+              "url": "https://scontent-lim1-1.xx.fbcdn.net/v/t39.99422-6/932219818_2337624223472587_4314671523081806891_n.png",
+            },
+          ],
+        },
+      }
+    `);
+  });
+
+  test("photo_post", () => {
+    const { ok, result, error } = fixture("facebook/photo_post");
+    expect({ ok, result, error }).toMatchInlineSnapshot(`
+      {
+        "error": undefined,
+        "ok": true,
+        "result": {
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          },
+          "meta": {
+            "author": "Universidad Nacional Mayor de San Marcos",
+            "description": 
+      "🚨 ¡No te confíes cuando baje la fiebre! ⚠️🌡️
+
+      Es importante que te mantengas alerta y no te automediques. 👀 Revisa en la imagen los signos de alarma del dengue y, si presentas alguno, acude de inmediato al establecimiento de salud más cercano. 🏥
+
+      #PerúResponde"
+      ,
+            "platform": "facebook",
+            "timestamp": 1796357372,
+            "title": 
+      "🚨 ¡No te confíes cuando baje la fiebre! ⚠️🌡️
+
+      Es importante que te mantengas alerta y no te automediques. 👀 Revisa en la imagen los signos de alarma del dengue y, si presentas alguno, acude de inmediato al establecimiento de salud más cercano. 🏥
+
+      #PerúResponde"
+      ,
+          },
+          "urls": [
+            {
+              "filename": "fb-1582792817218768.jpg",
+              "type": "image",
+              "url": "https://scontent-lim1-1.xx.fbcdn.net/v/t39.99422-6/931334519_1531322452383047_4436750200506229876_n.png",
+            },
+          ],
+        },
+      }
+    `);
+  });
+
+  test("video_post", () => {
+    const { ok, result, error } = fixture("facebook/video_post");
+    expect({ ok, result, error }).toMatchInlineSnapshot(`
+      {
+        "error": undefined,
+        "ok": true,
+        "result": {
+          "headers": {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          },
+          "meta": {
+            "author": "Universidad Nacional Mayor de San Marcos",
+            "platform": "facebook",
+            "title": "Facebook Video",
+          },
+          "urls": [
+            {
+              "filename": "fb-1690101235797923.mp4",
+              "type": "video",
+              "url": "https://video-lim1-1.xx.fbcdn.net/o1/v/t2/f2/m367/AQMLmzLvGWmdSylOFjWUXFfC4DQmv7tSwHzpXd_rmJz85lR5Ab2g2WNyRvjG8-iW-Cncsr-sf7BSZ5XVGWoOmaBRe56AZeUYH3HgnKeeQg.mp4",
+            },
+          ],
+        },
+      }
+    `);
+  });
+
+  test("missing_post", () => {
+    const { ok, result, error } = fixture("facebook/missing_post");
+    expect({ ok, result, error }).toMatchInlineSnapshot(`
+      {
+        "error": {
+          "message": "The Facebook post was deleted or is not public",
+          "name": "NetworkError",
+        },
+        "ok": false,
+        "result": undefined,
+      }
+    `);
+  });
+
   test("share_link", () => {
     const { ok, result, error } = fixture("facebook/share_link");
     expect({ ok, result, error }).toMatchInlineSnapshot(`

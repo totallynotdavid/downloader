@@ -1,6 +1,7 @@
+import { listFacebookPosts } from "../../src/extractors/facebook-posts.ts";
 import { listInstagramPosts } from "../../src/extractors/instagram-posts.ts";
 import { resolve } from "../../src/resolve.ts";
-import type { Post } from "../../src/types.ts";
+import type { ListPostsOptions, Post, PostPage } from "../../src/types.ts";
 import { ACCOUNTS, SAMPLES } from "../fixtures.ts";
 import { normalize, normalize_post, type NormalizedResult } from "../utils.ts";
 import { net_log } from "./transport.ts";
@@ -65,10 +66,17 @@ export type ListingOutcome = {
   ms: number;
 };
 
+const LISTERS: Record<
+  string,
+  (account: string, options: ListPostsOptions) => Promise<PostPage>
+> = { facebook: listFacebookPosts, instagram: listInstagramPosts };
+
 export async function run_listings(filter?: string): Promise<ListingOutcome[]> {
   const outcomes: ListingOutcome[] = [];
   for (const [platform, cases] of Object.entries(ACCOUNTS)) {
     if (filter && platform !== filter) continue;
+    const list = LISTERS[platform];
+    if (!list) throw new Error(`No lister for ${platform}`);
     for (const [name, sample] of Object.entries(cases)) {
       const before = net_log.length;
       const t0 = Date.now();
@@ -77,7 +85,7 @@ export async function run_listings(filter?: string): Promise<ListingOutcome[]> {
         const pages: Post[][] = [];
         let cursor: string | undefined;
         for (let i = 0; i < sample.pages; i++) {
-          const page = await listInstagramPosts(sample.username, {
+          const page = await list(sample.username, {
             timeout: 45_000,
             detail: sample.detail ?? false,
             ...(cursor ? { cursor } : {}),

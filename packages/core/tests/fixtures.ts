@@ -42,6 +42,11 @@ export const SAMPLES = {
   facebook: {
     video: "https://www.facebook.com/1551UNMSM/videos/2126724314377208",
     share_link: "https://www.facebook.com/share/v/Hr3BZV9JjaKPy28P/",
+    // The post page embeds 5 of the 10 photos; its media set names the rest.
+    carousel: "https://www.facebook.com/1551UNMSM/posts/1582271390604244",
+    photo_post: "https://www.facebook.com/1551UNMSM/posts/1582792830552100",
+    video_post: "https://www.facebook.com/1551UNMSM/posts/1582601433904573",
+    missing_post: "https://www.facebook.com/1551UNMSM/posts/1000000000000001",
   },
 };
 
@@ -56,5 +61,8 @@ export const ACCOUNTS: Record<string, Record<string, AccountSample>> = {
     // uni_oficial's grid mixes in posts authored by other accounts.
     collabs: { username: "uni_oficial", pages: 2 },
     images: { username: "gft.unmsm", pages: 1, detail: true },
+  },
+  facebook: {
+    page: { username: "1551UNMSM", pages: 2 },
   },
 };
