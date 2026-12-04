@@ -16,26 +16,28 @@ const BODY = "x".repeat(64 * 1024);
 let hits: string[] = [];
 let ranges: (string | null)[] = [];
 
-// Answers a Range request the way a CDN does: 206 with the rest of the body,
-// or 416 when the range starts past the end.
+// Answers a Range request the way a CDN does: 206 with the asked bytes, or 416
+// when the range starts past the end.
 function ranged(req: Request): Response {
   const range = req.headers.get("range");
   ranges.push(range);
-  const start = Number(range?.match(/^bytes=(\d+)-$/)?.[1] ?? 0);
-  if (start === 0) return new Response(BODY);
+  const asked = range?.match(/^bytes=(\d+)-(\d*)$/);
+  if (!asked) return new Response(BODY);
+  const start = Number(asked[1]);
   if (start >= BODY.length) {
     return new Response(null, {
       status: 416,
       headers: { "content-range": `bytes */${BODY.length}` },
     });
   }
-  return new Response(BODY.slice(start), {
+  const end = Math.min(Number(asked[2] || Infinity), BODY.length - 1);
+  return new Response(BODY.slice(start, end + 1), {
     status: 206,
-    headers: {
-      "content-range": `bytes ${start}-${BODY.length - 1}/${BODY.length}`,
-    },
+    headers: { "content-range": `bytes ${start}-${end}/${BODY.length}` },
   });
 }
+
+const MiB10 = 10 * 1024 * 1024;
 
 const server = Bun.serve({
   port: 0,
@@ -174,6 +176,33 @@ describe("download", () => {
     expect(await readFile(join(dir, "f.bin.part"), "utf8")).toBe("first");
   });
 
+  test("asks for a large file one chunk at a time", async () => {
+    const result = await download(
+      {
+        url: `${base}/ranged`,
+        filename: "h.bin",
+        headers: {},
+        chunk_bytes: 30_000,
+      },
+      dir,
+    );
+    expect(ranges).toEqual([
+      "bytes=0-29999",
+      "bytes=30000-59999",
+      "bytes=60000-89999",
+    ]);
+    expect(await readFile(result.path, "utf8")).toBe(BODY);
+    expect(result.bytes).toBe(BODY.length);
+  });
+
+  test("asks for 10 MiB chunks by default", async () => {
+    await download(
+      { url: `${base}/ranged`, filename: "h.bin", headers: {} },
+      dir,
+    );
+    expect(ranges).toEqual([`bytes=0-${MiB10 - 1}`]);
+  });
+
   test("an interrupted write leaves only the .part", async () => {
     const job = {
       url: `${base}/fresh`,
@@ -200,10 +229,11 @@ describe("download resume", () => {
         filename: "g.bin",
         headers: {},
         on_progress: (received, total) => seen.push([received, total]),
+        chunk_bytes: 40_000,
       },
       dir,
     );
-    expect(ranges).toEqual(["bytes=1000-"]);
+    expect(ranges).toEqual(["bytes=1000-40999", "bytes=41000-80999"]);
     expect(await readFile(result.path, "utf8")).toBe(BODY);
     expect(seen.at(-1)).toEqual([BODY.length, BODY.length]);
     expect(await readdir(dir)).toEqual(["g.bin"]);
@@ -224,7 +254,10 @@ describe("download resume", () => {
       { url: `${base}/ranged`, filename: "g.bin", headers: {} },
       dir,
     );
-    expect(ranges).toEqual([`bytes=${BODY.length + 5}-`, null]);
+    expect(ranges).toEqual([
+      `bytes=${BODY.length + 5}-${BODY.length + 5 + MiB10 - 1}`,
+      `bytes=0-${MiB10 - 1}`,
+    ]);
     expect(await readFile(result.path, "utf8")).toBe(BODY);
   });
 
@@ -239,7 +272,7 @@ describe("download resume", () => {
       },
       dir,
     );
-    expect(ranges).toEqual(["bytes=10-"]);
+    expect(ranges).toEqual([`bytes=10-${10 + MiB10 - 1}`]);
     expect(await readFile(result.path, "utf8")).toBe(BODY);
   });
 });
