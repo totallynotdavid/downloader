@@ -481,10 +481,10 @@ describe("twitter", () => {
           "headers": {},
           "meta": {
             "author": "Dave Mullins (@_DaveMullins)",
-            "comments": 26,
-            "likes": 4598,
+            "comments": 24,
+            "likes": 4512,
             "platform": "twitter",
-            "reposts": 400,
+            "reposts": 388,
             "timestamp": 1558018711,
             "title": "Final animation on my Helen phone shots on #TheIncredibles. The cord was animated by hand... #nosim",
           },
@@ -509,13 +509,14 @@ describe("twitter", () => {
         "result": {
           "headers": {},
           "meta": {
-            "author": "kyle🇯🇲🇫🇷 (@toofarST)",
+            "author": "kyle🇯🇲 (@toofarST)",
             "comments": 48,
-            "likes": 1296,
+            "likes": 1272,
             "platform": "twitter",
-            "reposts": 83,
+            "reposts": 79,
             "timestamp": 1763922866,
             "title": "this deserves way more flowers than it gets because that was so fucking awesome",
+            "views": 904129,
           },
           "urls": [
             {
