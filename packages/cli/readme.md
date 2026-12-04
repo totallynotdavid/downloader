@@ -39,7 +39,8 @@ downloader https://www.instagram.com/p/C9QHtY2Pbor/
   `downloader - < urls.txt` reads them from a file. A failed post does not stop
   the others.
 - `-o <dir>` saves into a directory. Files that already exist are skipped, and a
-  download is written to a `.part` file until it completes.
+  download is written to a `.part` file until it completes, and a later run
+  resumes it.
 - `downloader login` saves an Instagram session for blocked networks and private
   accounts, from a signed-in browser with `--browser firefox` or from a pasted
   cookie. `whoami` and `logout` check and delete it.
