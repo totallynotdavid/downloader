@@ -2,7 +2,7 @@ import type { Cookies } from "./session.ts";
 
 const DOMAIN = "instagram.com";
 
-function on_instagram(domain: string): boolean {
+export function on_instagram(domain: string): boolean {
   const host = domain.replace(/^\./, "").toLowerCase();
   return host === DOMAIN || host.endsWith(`.${DOMAIN}`);
 }

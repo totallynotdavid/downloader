@@ -6,6 +6,7 @@ import {
   type InstagramViewer,
 } from "@totallynotdavid/downloader";
 import { type CommandSpec, parse, UsageError } from "../args.ts";
+import { BROWSERS, browser_cookies } from "../browsers.ts";
 import { read_auth, write_auth } from "../config.ts";
 import { parse_cookies, parse_sessionid } from "../cookies.ts";
 import { CliError } from "../errors.ts";
@@ -34,9 +35,16 @@ export const login_spec: CommandSpec = {
       arg: "file",
       description: "Read cookies from a cookies.txt or JSON export",
     },
+    {
+      name: "browser",
+      type: "string",
+      arg: "name",
+      description: `Read cookies from a signed-in browser: ${BROWSERS.join(", ")}`,
+    },
   ],
   examples: [
     "downloader login",
+    "downloader login --browser firefox",
     "downloader login --cookies cookies.txt",
     "pbpaste | downloader login",
   ],
@@ -97,6 +105,12 @@ async function ask_cookies(file: string | undefined): Promise<Cookies> {
       log(`  ${color.dim(`${i + 1}.`)} ${step}`);
     }
     log("");
+    log(
+      color.dim(
+        `  Or let downloader read it: downloader login --browser ${BROWSERS[0]}`,
+      ),
+    );
+    log("");
     raw = await password(
       { message: "Paste the sessionid", mask: true },
       { output: process.stderr },
@@ -140,7 +154,14 @@ export async function run_login(argv: string[]): Promise<number> {
   check_platform(positionals);
   const file =
     flags["cookies"] === undefined ? undefined : String(flags["cookies"]);
-  const cookies = await ask_cookies(file);
+  const browser =
+    flags["browser"] === undefined ? undefined : String(flags["browser"]);
+  if (file && browser) {
+    throw new UsageError("Pass --cookies or --browser, not both");
+  }
+  const cookies = browser
+    ? await browser_cookies(browser)
+    : await ask_cookies(file);
 
   const viewer = await check_session(cookies, "That session is not signed in");
   const auth = await read_auth();
