@@ -1019,12 +1019,7 @@ describe("facebook", () => {
             {
               "filename": "fb-2126724314377208.mp4",
               "type": "video",
-              "url": "https://video.fclj1-2.fna.fbcdn.net/o1/v/t2/f2/m366/AQMxfAlUZkvA3n-WPn5uvDPNXjqE6iMN38qK4ZZ80QxS1erQARyZB6_sJSbQpzqmxMfbPT_m36QZBtHdyy7UL4KBIpOip3pDoxsqAhMfrA6V8Q.mp4",
-            },
-            {
-              "filename": "fb-2126724314377208.m4a",
-              "type": "audio",
-              "url": "https://video.fclj1-2.fna.fbcdn.net/o1/v/t2/f2/m412/AQN8l9A7MDt6KDITC-1XC2X6Xx2Eakd1TM99A1ia2VmOmvLq63EjtXqGZLED8e5N97g3Y9LcTpauIiFnUVsD470.mp4",
+              "url": "https://video-lim1-1.xx.fbcdn.net/o1/v/t2/f2/m266/AQPwRIzE9ac_ldzG6GUXn2xHn-Qtpco_hhxkkoAQPhJySRya6-jZnUxc-jl4u_BHA42ZxtQ4WasqSwgAJ4x7-eNSJJl2zF0Q0cg.mp4",
             },
           ],
         },
@@ -1032,34 +1027,16 @@ describe("facebook", () => {
     `);
   });
 
-  test("video_short_url", () => {
-    const { ok, result, error } = fixture("facebook/video_short_url");
+  test("share_link", () => {
+    const { ok, result, error } = fixture("facebook/share_link");
     expect({ ok, result, error }).toMatchInlineSnapshot(`
       {
-        "error": undefined,
-        "ok": true,
-        "result": {
-          "headers": {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-          },
-          "meta": {
-            "author": "Universidad Nacional Mayor de San Marcos",
-            "platform": "facebook",
-            "title": "Facebook Video",
-          },
-          "urls": [
-            {
-              "filename": "fb-2126724314377208.mp4",
-              "type": "video",
-              "url": "https://video-sjc3-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQMxfAlUZkvA3n-WPn5uvDPNXjqE6iMN38qK4ZZ80QxS1erQARyZB6_sJSbQpzqmxMfbPT_m36QZBtHdyy7UL4KBIpOip3pDoxsqAhMfrA6V8Q.mp4",
-            },
-            {
-              "filename": "fb-2126724314377208.m4a",
-              "type": "audio",
-              "url": "https://video-sjc3-1.xx.fbcdn.net/o1/v/t2/f2/m412/AQN8l9A7MDt6KDITC-1XC2X6Xx2Eakd1TM99A1ia2VmOmvLq63EjtXqGZLED8e5N97g3Y9LcTpauIiFnUVsD470.mp4",
-            },
-          ],
+        "error": {
+          "message": "Facebook shows this link only to signed-in users. Open it in a browser and pass the address it lands on.",
+          "name": "NetworkError",
         },
+        "ok": false,
+        "result": undefined,
       }
     `);
   });

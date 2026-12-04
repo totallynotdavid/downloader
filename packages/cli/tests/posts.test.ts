@@ -37,6 +37,7 @@ mock.module("@totallynotdavid/downloader", () => ({
     events.push(`resolve ${shortcode}`);
     if (shortcode === "b")
       throw new core.ParseError("no media in b", "instagram");
+    if (shortcode === "l") throw new core.NetworkError("sign in first", 401);
     // "r" points at a CDN URL that refuses the download.
     const media = shortcode === "r" ? `${base}/denied?sig=secret` : base;
     return {
@@ -215,6 +216,15 @@ describe("downloader <url>...", () => {
       code: "refused",
       message: `HTTP 403 from localhost:${server.port}`,
       hint: expect.stringContaining("another network"),
+    });
+  });
+
+  test("a post behind a login keeps the extractor's message alone", async () => {
+    const { code, envelope } = await run(url("l"), "-o", out);
+    expect(code).toBe(1);
+    expect(envelope.error).toEqual({
+      code: "login_required",
+      message: "sign in first",
     });
   });
 

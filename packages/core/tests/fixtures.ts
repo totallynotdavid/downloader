@@ -39,7 +39,7 @@ export const SAMPLES = {
   },
   facebook: {
     video: "https://www.facebook.com/1551UNMSM/videos/2126724314377208",
-    video_short_url: "https://www.facebook.com/share/v/Hr3BZV9JjaKPy28P/",
+    share_link: "https://www.facebook.com/share/v/Hr3BZV9JjaKPy28P/",
   },
 };
 
