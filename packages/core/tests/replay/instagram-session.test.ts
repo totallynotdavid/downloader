@@ -1,0 +1,151 @@
+// The signed-in listing cannot be recorded without a real session in the
+// cassettes, so these tests answer fetch with the shapes Instagram sends to a
+// logged-in browser.
+
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import {
+  BlockedError,
+  getInstagramViewer,
+  listInstagramPosts,
+  ParseError,
+} from "../../src/index.ts";
+
+const SESSION = { sessionid: "4242%3Aabc%3A1", csrftoken: "csrf" };
+const HOME = [
+  '["DTSGInitialData",[],{"token":"dtsg-1"}]',
+  '["LSD",[],{"token":"lsd-1"}]',
+  '["PolarisViewer",[],{"data":{"id":"4242","username":"viewer"}}]',
+].join("");
+
+type Call = { url: string; headers: Headers; form: URLSearchParams };
+
+let calls: Call[] = [];
+let installed: typeof fetch;
+
+function node(code: string) {
+  return {
+    code,
+    media_type: 1,
+    user: { username: "natgeo" },
+    image_versions2: { candidates: [{ url: `https://cdn.test/${code}.jpg` }] },
+  };
+}
+
+function connection(codes: string[], end_cursor: string | null) {
+  return {
+    data: {
+      xdt_api__v1__feed__user_timeline_graphql_connection: {
+        edges: codes.map((code) => ({ node: node(code) })),
+        page_info: { has_next_page: end_cursor !== null, end_cursor },
+      },
+    },
+  };
+}
+
+function serve(home: Response | (() => Response)) {
+  globalThis.fetch = (async (
+    input: string | URL | Request,
+    init?: RequestInit,
+  ) => {
+    const url = String(input);
+    calls.push({
+      url,
+      headers: new Headers(init?.headers),
+      form: new URLSearchParams(init?.body ? String(init.body) : ""),
+    });
+    if (url === "https://www.instagram.com/") {
+      return typeof home === "function" ? home() : home.clone();
+    }
+    const form = calls.at(-1)?.form;
+    const variables = JSON.parse(form?.get("variables") ?? "{}");
+    return Response.json(
+      variables.after
+        ? connection(["C3"], null)
+        : connection(["C1", "C2"], "next"),
+    );
+  }) as typeof fetch;
+}
+
+beforeEach(() => {
+  calls = [];
+  installed = globalThis.fetch;
+});
+
+afterEach(() => {
+  globalThis.fetch = installed;
+});
+
+describe("signed-in listing", () => {
+  test("pages with the session tokens and the viewer as actor", async () => {
+    serve(new Response(HOME));
+    const first = await listInstagramPosts("natgeo", { cookies: SESSION });
+    expect(first.posts.map((p) => p.shortcode)).toEqual(["C1", "C2"]);
+    expect(first.posts[0]?.thumbnail).toBe("https://cdn.test/C1.jpg");
+    expect(first.cursor).toBe("session:next");
+
+    const query = calls[1] as Call;
+    expect(query.form.get("fb_dtsg")).toBe("dtsg-1");
+    expect(query.form.get("lsd")).toBe("lsd-1");
+    expect(query.form.get("av")).toBe("4242");
+    expect(query.headers.get("x-csrftoken")).toBe("csrf");
+    expect(query.headers.get("sec-fetch-site")).toBe("same-origin");
+    expect(query.headers.get("referer")).toBe(
+      "https://www.instagram.com/natgeo/",
+    );
+
+    const next = await listInstagramPosts("natgeo", {
+      cookies: SESSION,
+      cursor: first.cursor as string,
+    });
+    expect(next.posts.map((p) => p.shortcode)).toEqual(["C3"]);
+    expect(next.cursor).toBeUndefined();
+  });
+
+  test("a bare sessionid gains the ds_user_id it starts with", async () => {
+    serve(new Response(HOME));
+    await getInstagramViewer({ cookies: { sessionid: "4242%3Aabc" } });
+    expect(calls[0]?.headers.get("cookie")).toBe(
+      "sessionid=4242%3Aabc; ds_user_id=4242",
+    );
+  });
+
+  test("a cursor does not cross session modes", async () => {
+    serve(new Response(HOME));
+    const signed_out = listInstagramPosts("natgeo", {
+      cookies: SESSION,
+      cursor: "123:abc",
+    });
+    await expect(signed_out).rejects.toBeInstanceOf(ParseError);
+    const signed_in = listInstagramPosts("natgeo", { cursor: "session:abc" });
+    await expect(signed_in).rejects.toBeInstanceOf(ParseError);
+    expect(calls).toEqual([]);
+  });
+});
+
+describe("signed-in failures", () => {
+  test("a redirect to login is a block", async () => {
+    serve(
+      () =>
+        new Response(null, {
+          status: 302,
+          headers: { location: "https://www.instagram.com/accounts/login/" },
+        }),
+    );
+    await expect(
+      getInstagramViewer({ cookies: SESSION }),
+    ).rejects.toBeInstanceOf(BlockedError);
+  });
+
+  test("a page without tokens means the session expired", async () => {
+    serve(new Response("<html>signed out</html>"));
+    await expect(getInstagramViewer({ cookies: SESSION })).rejects.toThrow(
+      /expired/,
+    );
+  });
+
+  test("no sessionid is refused before any request", async () => {
+    serve(new Response(HOME));
+    await expect(getInstagramViewer({})).rejects.toBeInstanceOf(BlockedError);
+    expect(calls).toEqual([]);
+  });
+});
