@@ -27,7 +27,7 @@ and put `downloader.exe` on your `PATH`.
 ## Download a post
 
 ```sh
-downloader https://www.instagram.com/p/C9QHtY2Pbor/
+downloader https://www.instagram.com/p/Df147tCiAyB/
 ```
 
 ## Features
@@ -45,6 +45,8 @@ downloader https://www.instagram.com/p/C9QHtY2Pbor/
 - `downloader login` saves an Instagram session for blocked networks and private
   accounts, from a signed-in browser with `--browser firefox` or from a pasted
   cookie. `whoami` and `logout` check and delete it.
+- `downloader gui` opens the same downloads in a browser window: paste a link or
+  an account, tick posts and watch them save.
 - `--json` prints one result envelope on stdout for scripts.
 
 ## Documentation

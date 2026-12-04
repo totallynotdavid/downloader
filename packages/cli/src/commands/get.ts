@@ -21,7 +21,7 @@ export const get_spec: CommandSpec = {
     "Download the media of posts. - reads URLs from stdin, one per line.",
   flags: [OUT_FLAG],
   examples: [
-    "downloader https://www.instagram.com/p/C9QHtY2Pbor/",
+    "downloader https://www.instagram.com/p/Df147tCiAyB/",
     "downloader https://youtu.be/dQw4w9WgXcQ -o videos",
     "downloader - < urls.txt",
   ],

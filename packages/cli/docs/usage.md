@@ -8,16 +8,18 @@ downloader https://youtu.be/dQw4w9WgXcQ -o videos
 
 `downloader <url>` resolves the post and saves each media item into the
 directory given by `-o`, or the current directory. A file that already exists is
-skipped. A download is written to `<name>.part` and renamed when complete. A
-failed download keeps its `.part`, and the next run asks the server for the
-rest; a server that cannot send a range sends the whole file again. When the
-media host refuses an expired URL, the post is resolved once more. A download
-fails when the server sends nothing for 30 seconds.
+skipped. A post the history records with its files still in that directory is
+skipped before any request; another directory gets a copy. A download is written
+to `<name>.part` and renamed when complete. A failed download keeps its `.part`,
+and the next run asks the server for the rest; a server that cannot send a range
+sends the whole file again. When the media host refuses an expired URL, the post
+is resolved once more. A download fails when the server sends nothing for 30
+seconds.
 
 ## Download several posts
 
 ```sh
-downloader https://www.instagram.com/p/C9QHtY2Pbor/ https://youtu.be/dQw4w9WgXcQ
+downloader https://www.instagram.com/p/Df147tCiAyB/ https://youtu.be/dQw4w9WgXcQ
 downloader - < urls.txt
 ```
 
@@ -99,6 +101,22 @@ can act as the account.
 `downloader whoami` prints the account of the saved session. `downloader logout`
 deletes it.
 
+## Use the window
+
+```sh
+downloader gui -o ~/Downloads
+```
+
+The command opens a window where you paste a post link, `@user` or a Facebook
+page URL, tick posts and download them, with progress for each file. It also
+lists the history, opens a saved file in the file manager, changes the folder,
+and logs in with a pasted cookie into the same session `downloader login` saves.
+
+The window is an app window of Edge, Chrome or Chromium, served from `127.0.0.1`
+on a random port. Without one of those browsers the default browser opens the
+page. The command prints the address, and `--no-open` prints it without opening
+anything. It exits 10 seconds after the window closes.
+
 ## Output
 
 Progress, prompts and errors go to stderr. Data goes to stdout: the post list of
@@ -141,7 +159,8 @@ turns it off.
 
 ## Config directory
 
-The tool keeps `config.json` and `auth.json` in `$XDG_CONFIG_HOME/downloader`,
-which defaults to `~/.config/downloader`, or `%APPDATA%\downloader` on Windows.
-`DOWNLOADER_CONFIG_DIR` overrides the path. `auth.json` holds the session with
-mode `0600`.
+The tool keeps `config.json`, `auth.json` and `history.jsonl` in
+`$XDG_CONFIG_HOME/downloader`, which defaults to `~/.config/downloader`, or
+`%APPDATA%\downloader` on Windows. `DOWNLOADER_CONFIG_DIR` overrides the path.
+`auth.json` holds the session with mode `0600`. `history.jsonl` holds one line
+per downloaded post: its URL, its files and the time.

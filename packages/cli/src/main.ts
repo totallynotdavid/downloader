@@ -49,7 +49,7 @@ const ROOT: CommandSpec = {
   description: "Download media from Instagram, TikTok, YouTube, X and more.",
   flags: [],
   examples: [
-    "downloader https://www.instagram.com/p/C9QHtY2Pbor/",
+    "downloader https://www.instagram.com/p/Df147tCiAyB/",
     "downloader @natgeo",
     "downloader login",
     "downloader gui",
