@@ -1,27 +1,28 @@
-@totallynotdavid/downloader-cli 0.3.0 is out.
+@totallynotdavid/downloader-cli 0.4.0 is out.
 
-This release comes the same day as 0.2.0. It changes how the tool is installed,
-not what it does.
+This release follows 0.3.0 by a few hours. It adds three things a user will
+notice; nothing breaks.
 
-The standalone binary is about 100 MB because it embeds the Bun runtime; the
-tool itself is 80 KB. Most people who want this tool already have Node, so each
-release now also attaches `downloader-cli.tgz`, a 33 KB package that holds the
-tool as one Node script with no dependencies. It runs on Node 22.13 or newer. It
-is not published to npm.
+`downloader login --browser firefox` reads the Instagram session from a browser
+that is signed in to instagram.com, so you no longer copy the `sessionid` out of
+the developer tools. It works with `firefox`, `chrome`, `chromium`, `brave` and
+`edge`. Firefox works on every system. The Chromium browsers work on Linux and
+macOS, where the tool decrypts their cookies with the keyring or Keychain
+password. On Windows those browsers encrypt cookies with a key only they can
+read, so the command says so and points to Firefox or `--cookies`.
 
-`install.sh` now installs that script when Node 22.13 or newer is on your
-`PATH`, and the binary otherwise. `DOWNLOADER_BINARY=1` installs the binary
-anyway.
+`downloader @user --all` used to list the whole account before it downloaded
+anything. A large account waited minutes for the first file, and a block late in
+the listing lost everything. It now downloads each page of posts as it arrives.
+`--limit` lists no page past the posts it needs.
 
-With Bun or npm, install the tarball from its URL:
+Once a day, a run in a terminal asks GitHub for the newest `downloader-cli`
+release and ends with a notice when one is newer. The check gives up after 1.5
+seconds, never runs with `--json`, `--help` or `--version`, and
+`DOWNLOADER_NO_UPDATE_CHECK=1` turns it off.
 
-```sh
-bun add -g https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz
-npm install -g https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz
-bunx --package https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.3.0/downloader-cli.tgz downloader @natgeo
-```
-
-The binaries and their asset names are unchanged.
+The readme now documents one install command, `install.sh`. The tarball and the
+binaries stay on the release under the same names. The rest is tests.
 
 ## Known problems
 
@@ -29,10 +30,11 @@ None known.
 
 ## What to do
 
-Run the install script again to move from the binary to the Node script:
+Run the install script again:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/totallynotdavid/downloader/master/packages/cli/install.sh | sh
 ```
 
-Report problems at https://github.com/totallynotdavid/downloader/issues.
+On Windows, download `downloader-windows-x64.zip` from the release. Report
+problems at https://github.com/totallynotdavid/downloader/issues.

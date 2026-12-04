@@ -1,6 +1,6 @@
 {
   "name": "@totallynotdavid/downloader-cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Download media from Instagram, TikTok, YouTube, X and more from the terminal.",
   "keywords": [
