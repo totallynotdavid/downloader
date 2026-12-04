@@ -1,9 +1,10 @@
 name: release
 
 # A tag releases the package its prefix names. downloader-v1.3.0 publishes
-# packages/core to npm. downloader-cli-v0.1.0 attaches standalone binaries of
-# packages/cli to the GitHub release. A pull request or a manual run from a
-# branch builds both packages and releases nothing.
+# packages/core to npm. downloader-cli-v0.3.0 attaches packages/cli to its GitHub
+# release as a package tarball and as standalone binaries; it is never
+# published to a registry. A pull request or a manual run from a branch builds
+# both packages and releases nothing.
 on:
   push:
     tags:
@@ -131,8 +132,9 @@ jobs:
 
       # Bun cross-compiles every target from one Linux runner. A binary embeds
       # the Bun runtime, about 100 MB of its size; compression halves the
-      # download.
-      - name: Compile and archive the binaries
+      # download. downloader-cli.tgz is the same tool as one Node script for
+      # systems that have Node or Bun.
+      - name: Compile and archive the binaries, pack the tarball
         if: matrix.dir == 'cli'
         run: |
           mkdir -p "$RUNNER_TEMP/bin"
@@ -150,6 +152,8 @@ jobs:
                 ;;
             esac
           done
+          bun pm pack --destination "$RUNNER_TEMP/stage"
+          mv "$RUNNER_TEMP"/stage/*.tgz "$RUNNER_TEMP/bin/downloader-cli.tgz"
           cd "$RUNNER_TEMP/bin" && sha256sum downloader-* > SHA256SUMS
 
       - if: matrix.dir == 'cli'
