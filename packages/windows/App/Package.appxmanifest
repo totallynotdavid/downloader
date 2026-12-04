@@ -34,11 +34,23 @@
         Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
       </uap:VisualElements>
+    </Application>
+    <!-- The CLI, on PATH as downloader.exe and kept out of the Start menu. A
+         console alias needs an application that allows several instances. -->
+    <Application
+      Id="Cli"
+      Executable="engine\downloader.exe"
+      EntryPoint="Windows.FullTrustApplication"
+      desktop4:SupportsMultipleInstances="true">
+      <uap:VisualElements
+        DisplayName="Downloader CLI"
+        Description="Save the photos and videos of a post or an account"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png"
+        AppListEntry="none" />
       <Extensions>
-        <uap5:Extension
-          Category="windows.appExecutionAlias"
-          Executable="engine\downloader.exe"
-          EntryPoint="Windows.FullTrustApplication">
+        <uap5:Extension Category="windows.appExecutionAlias">
           <uap5:AppExecutionAlias desktop4:Subsystem="console">
             <uap5:ExecutionAlias Alias="downloader.exe" />
           </uap5:AppExecutionAlias>
