@@ -1,0 +1,91 @@
+import {
+  BlockedError,
+  NetworkError,
+  ParseError,
+  PlatformNotSupportedError,
+} from "@totallynotdavid/downloader";
+import { UsageError } from "./args.ts";
+
+export const ISSUES_URL =
+  "https://github.com/totallynotdavid/downloader/issues";
+
+export type Failure = {
+  code: string;
+  message: string;
+  hint?: string;
+  exit: number;
+};
+
+export class CliError extends Error {
+  readonly code: string;
+  readonly hint: string | undefined;
+
+  constructor(code: string, message: string, hint?: string) {
+    super(message);
+    this.name = "CliError";
+    this.code = code;
+    this.hint = hint;
+  }
+}
+
+function failure(
+  code: string,
+  message: string,
+  exit: number,
+  hint?: string,
+): Failure {
+  return hint ? { code, message, exit, hint } : { code, message, exit };
+}
+
+export function describe(e: unknown): Failure {
+  if (e instanceof Error && e.name === "ExitPromptError") {
+    return failure("cancelled", "Cancelled", 130);
+  }
+  if (e instanceof UsageError) {
+    return failure(
+      "usage",
+      e.message,
+      2,
+      e.hint ?? "Run downloader --help for usage.",
+    );
+  }
+  if (e instanceof CliError) return failure(e.code, e.message, 1, e.hint);
+  if (e instanceof PlatformNotSupportedError) {
+    return failure(
+      "unsupported",
+      e.message,
+      2,
+      "Supported: Instagram, TikTok, YouTube, X, Reddit, Facebook, Pinterest, Imgur.",
+    );
+  }
+  if (e instanceof BlockedError) {
+    return failure(
+      "blocked",
+      e.message,
+      1,
+      "Instagram refused anonymous access from this network. Run `downloader login instagram`, or retry from a residential IP.",
+    );
+  }
+  if (e instanceof NetworkError) {
+    if (e.statusCode === 404) return failure("not_found", e.message, 1);
+    if (e.statusCode === 429) {
+      return failure(
+        "rate_limited",
+        e.message,
+        1,
+        "The site is rate limiting this network. Wait a few minutes and retry.",
+      );
+    }
+    return failure("network", e.message, 1);
+  }
+  if (e instanceof ParseError) {
+    return failure(
+      "parse",
+      e.message,
+      1,
+      `The site may have changed. Rerun with --debug and report it at ${ISSUES_URL}`,
+    );
+  }
+  const message = e instanceof Error ? e.message : String(e);
+  return failure("internal", message, 1, `Report it at ${ISSUES_URL}`);
+}

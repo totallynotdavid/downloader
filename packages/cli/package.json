@@ -1,0 +1,19 @@
+{
+  "name": "@totallynotdavid/downloader-cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Download media from Instagram, TikTok, YouTube, X and more from the terminal.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "rm -rf dist && bun build src/index.ts --compile --minify --outfile dist/downloader",
+    "check": "bun run typecheck && bun run test && bun run build",
+    "test": "bun test tests",
+    "typecheck": "bun x tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^8.8.1",
+    "@totallynotdavid/downloader": "workspace:*",
+    "yocto-spinner": "^1.2.2"
+  }
+}
