@@ -9,7 +9,8 @@ downloader https://youtu.be/dQw4w9WgXcQ -o videos
 `downloader <url>` resolves the post and saves each media item into the
 directory given by `-o`, or the current directory. A file that already exists is
 skipped. A download is written to `<name>.part` and renamed when complete. When
-the media host refuses an expired URL, the post is resolved once more.
+the media host refuses an expired URL, the post is resolved once more. A
+download fails when the server sends nothing for 30 seconds.
 
 ## Pick posts from an Instagram account
 
