@@ -908,6 +908,52 @@ describe("tiktok", () => {
       }
     `);
   });
+
+  test("share_link", () => {
+    const { ok, result, error } = fixture("tiktok/share_link");
+    expect({ ok, result, error }).toMatchInlineSnapshot(`
+      {
+        "error": undefined,
+        "ok": true,
+        "result": {
+          "headers": {
+            "Referer": "https://www.tiktok.com/",
+          },
+          "meta": {
+            "author": "JaviZone",
+            "comments": 1089,
+            "likes": 12600,
+            "platform": "tiktok",
+            "shares": 3446,
+            "timestamp": 1796305615,
+            "title": "Lo de Melilla y el crecimiento del PSOE se explica fácil.  El 17% de la población cobra el IMV, el triple que en cualquier ciudad de España  Muchos son marroquís que van a dormir a la ciudad y trabajan de funcionarios en Marruecos 🇲🇦  Las autoridades marroquíes contribuyeron al paso de la frontera el día de las elecciones ",
+            "views": 209200,
+          },
+          "urls": [
+            {
+              "filename": "tiktok-7715073843878006038.mp4",
+              "type": "video",
+              "url": "https://v16-webapp-prime.tiktok.com/video/tos/no1a/tos-no1a-ve-0068c001-no/oUQD8iNfI1ipkyClADBRvkiLsuFiwAxIHOcDEC/",
+            },
+          ],
+        },
+      }
+    `);
+  });
+
+  test("expired_link", () => {
+    const { ok, result, error } = fixture("tiktok/expired_link");
+    expect({ ok, result, error }).toMatchInlineSnapshot(`
+      {
+        "error": {
+          "message": "The TikTok link leads to no post. It may have expired.",
+          "name": "NetworkError",
+        },
+        "ok": false,
+        "result": undefined,
+      }
+    `);
+  });
 });
 
 describe("pinterest", () => {

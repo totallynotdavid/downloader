@@ -59,16 +59,23 @@ function keeps_cookies(url: string): boolean {
 
 function build_response(
   body: Buffer,
-  rec: Pick<Cassette, "status" | "status_text" | "headers" | "set_cookies">,
+  rec: Pick<
+    Cassette,
+    "status" | "status_text" | "headers" | "set_cookies" | "final_url"
+  >,
 ): Response {
   const headers = new Headers(strip_headers(rec.headers));
   for (const cookie of rec.set_cookies ?? [])
     headers.append("set-cookie", cookie);
-  return new Response(body, {
+  const res = new Response(body, {
     status: rec.status,
     statusText: rec.status_text,
     headers,
   });
+  // Extractors read res.url to follow a short link's redirect.
+  if (rec.final_url)
+    Object.defineProperty(res, "url", { value: rec.final_url });
+  return res;
 }
 
 function cassette_path(url: string, method: string, body: string): string {
@@ -192,10 +199,10 @@ export function install_record(): () => void {
       status_text: res.statusText,
       headers,
       set_cookies,
+      final_url: res.url,
     };
     write_cassette(key.path, {
       url: key.url,
-      final_url: res.url,
       method: key.method,
       body_b64: buf.toString("base64"),
       recorded_at: new Date().toISOString(),

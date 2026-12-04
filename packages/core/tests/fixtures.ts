@@ -32,6 +32,8 @@ export const SAMPLES = {
   tiktok: {
     video: "https://www.tiktok.com/@stayc_official/video/7136124191849417985",
     carousel: "https://www.tiktok.com/@stvr.gvrl/photo/7431630383940193569",
+    share_link: "https://vm.tiktok.com/ZGd4hcRFG",
+    expired_link: "https://vm.tiktok.com/TTPdhJDvej",
   },
   pinterest: {
     single_image: "https://es.pinterest.com/pin/805651820858880488/",
