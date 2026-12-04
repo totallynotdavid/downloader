@@ -16,6 +16,13 @@ export {
   download,
   safe_filename,
 } from "./download.ts";
+export {
+  history_key,
+  read_history,
+  remember,
+  type Saved,
+  saved_posts,
+} from "./history.ts";
 export { on_debug } from "./log.ts";
 export { Pager } from "./pager.ts";
 export {
