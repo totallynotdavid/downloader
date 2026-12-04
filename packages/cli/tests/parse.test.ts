@@ -20,6 +20,7 @@ describe("parse_cookies", () => {
       ".instagram.com\tTRUE\t/\tTRUE\t0\tcsrftoken\tabc",
       "#HttpOnly_.instagram.com\tTRUE\t/\tTRUE\t0\tsessionid\t1%3Axyz",
       ".example.com\tTRUE\t/\tTRUE\t0\tother\tnope",
+      ".evilinstagram.com\tTRUE\t/\tTRUE\t0\tds_user_id\tnope",
     ].join("\n");
     expect(parse_cookies(text)).toEqual({
       csrftoken: "abc",
@@ -31,8 +32,10 @@ describe("parse_cookies", () => {
     const text = JSON.stringify([
       { name: "sessionid", value: "s", domain: ".instagram.com" },
       { name: "other", value: "o", domain: ".example.com" },
+      { name: "spoof", value: "x", domain: "evilinstagram.com" },
+      { name: "csrftoken", value: "c", domain: "www.instagram.com" },
     ]);
-    expect(parse_cookies(text)).toEqual({ sessionid: "s" });
+    expect(parse_cookies(text)).toEqual({ sessionid: "s", csrftoken: "c" });
   });
 
   test("reads a name to value object", () => {

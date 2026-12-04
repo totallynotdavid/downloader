@@ -2,6 +2,11 @@ import type { Cookies } from "./session.ts";
 
 const DOMAIN = "instagram.com";
 
+function on_instagram(domain: string): boolean {
+  const host = domain.replace(/^\./, "").toLowerCase();
+  return host === DOMAIN || host.endsWith(`.${DOMAIN}`);
+}
+
 function from_netscape(text: string): Cookies {
   const cookies: Cookies = {};
   for (const raw of text.split("\n")) {
@@ -9,7 +14,7 @@ function from_netscape(text: string): Cookies {
     const line = raw.replace(/^#HttpOnly_/, "").trim();
     if (!line || line.startsWith("#")) continue;
     const [domain, , , , , name, value] = line.split("\t");
-    if (domain?.endsWith(DOMAIN) && name && value !== undefined) {
+    if (domain && on_instagram(domain) && name && value !== undefined) {
       cookies[name] = value;
     }
   }
@@ -22,8 +27,7 @@ function from_json(parsed: unknown): Cookies {
   const cookies: Cookies = {};
   if (Array.isArray(parsed)) {
     for (const c of parsed as JsonCookie[]) {
-      const on_domain =
-        typeof c.domain !== "string" || c.domain.endsWith(DOMAIN);
+      const on_domain = typeof c.domain !== "string" || on_instagram(c.domain);
       if (
         on_domain &&
         typeof c.name === "string" &&
