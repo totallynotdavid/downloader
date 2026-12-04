@@ -129,16 +129,26 @@ jobs:
           path: ${{ runner.temp }}/package/*.tgz
           if-no-files-found: error
 
-      # Bun cross-compiles every target from one Linux runner.
-      - name: Compile the binaries
+      # Bun cross-compiles every target from one Linux runner. A binary embeds
+      # the Bun runtime, about 100 MB of its size; compression halves the
+      # download.
+      - name: Compile and archive the binaries
         if: matrix.dir == 'cli'
         run: |
           mkdir -p "$RUNNER_TEMP/bin"
           for target in linux-x64 linux-arm64 darwin-x64 darwin-arm64 windows-x64; do
-            ext=""
-            case "$target" in windows-*) ext=".exe" ;; esac
-            bun build src/index.ts --compile --minify --target="bun-$target" \
-              --outfile "$RUNNER_TEMP/bin/downloader-$target$ext"
+            stage="$RUNNER_TEMP/stage/$target"
+            mkdir -p "$stage"
+            case "$target" in
+              windows-*)
+                bun build src/index.ts --compile --minify --target="bun-$target" --outfile "$stage/downloader.exe"
+                (cd "$stage" && zip -9 -q "$RUNNER_TEMP/bin/downloader-$target.zip" downloader.exe)
+                ;;
+              *)
+                bun build src/index.ts --compile --minify --target="bun-$target" --outfile "$stage/downloader"
+                tar -C "$stage" -cf - downloader | gzip -9 > "$RUNNER_TEMP/bin/downloader-$target.tar.gz"
+                ;;
+            esac
           done
           cd "$RUNNER_TEMP/bin" && sha256sum downloader-* > SHA256SUMS
 
