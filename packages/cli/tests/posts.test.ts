@@ -19,13 +19,18 @@ const posts: core.Post[] = ["a", "b", "c"].map((shortcode) => ({
 }));
 
 let listing: (options: core.ListPostsOptions) => Promise<core.PostPage>;
+// Listing and resolving append here in call order.
+let events: string[] = [];
 
 mock.module("@totallynotdavid/downloader", () => ({
   ...core,
-  listInstagramPosts: (_: string, options: core.ListPostsOptions) =>
-    listing(options),
+  listInstagramPosts: (_: string, options: core.ListPostsOptions) => {
+    events.push(`page ${options.cursor ?? "first"}`);
+    return listing(options);
+  },
   resolve: async (url: string): Promise<core.MediaResult> => {
     const shortcode = url.split("/").at(-2);
+    events.push(`resolve ${shortcode}`);
     if (shortcode === "b")
       throw new core.ParseError("no media in b", "instagram");
     return {
@@ -52,7 +57,16 @@ beforeEach(async () => {
   await rm(out, { recursive: true, force: true });
   await rm(config, { recursive: true, force: true });
   listing = async () => ({ posts });
+  events = [];
 });
+
+// Two pages: a and b, then c.
+function two_pages() {
+  listing = async ({ cursor }) =>
+    cursor
+      ? { posts: posts.slice(2) }
+      : { posts: posts.slice(0, 2), cursor: "p2" };
+}
 
 // Runs the CLI in-process and returns its exit code and the JSON envelope.
 async function run(...args: string[]) {
@@ -83,6 +97,28 @@ describe("downloader @user", () => {
       },
     ]);
     expect(envelope.data).toHaveLength(2);
+  });
+
+  test("--all downloads a page before it lists the next", async () => {
+    two_pages();
+    const { code } = await run("@acct", "--all", "-o", out);
+    expect(code).toBe(1);
+    expect(events).toEqual([
+      "page first",
+      "resolve a",
+      "resolve b",
+      "page p2",
+      "resolve c",
+    ]);
+    expect((await readdir(out)).toSorted()).toEqual(["a.jpg", "c.jpg"]);
+  });
+
+  test("--limit lists no page past the posts it needs", async () => {
+    two_pages();
+    const { code, envelope } = await run("@acct", "--limit", "1", "-o", out);
+    expect(code).toBe(0);
+    expect(events).toEqual(["page first", "resolve a"]);
+    expect(envelope.data).toHaveLength(1);
   });
 
   test("a block on the saved session names the session", async () => {
