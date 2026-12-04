@@ -1,0 +1,43 @@
+name: gui
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "gui-spike"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - if: runner.os == 'Linux'
+        run:
+          sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run build
+        working-directory: packages/gui
+
+      - shell: bash
+        run: ls -la packages/gui/artifacts && du -sh packages/gui/build/*
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gui-${{ matrix.os }}
+          path: packages/gui/artifacts/
+          retention-days: 3
