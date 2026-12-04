@@ -1,13 +1,36 @@
 {
   "name": "@totallynotdavid/downloader",
-  "version": "1.2.0",
+  "version": "1.3.0",
+  "description": "Get direct download URLs from YouTube, Instagram, TikTok, X, and more.",
+  "keywords": [
+    "downloader",
+    "facebook",
+    "imgur",
+    "instagram",
+    "pinterest",
+    "reddit",
+    "tiktok",
+    "twitter"
+  ],
+  "homepage": "https://github.com/totallynotdavid/downloader/tree/master/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/totallynotdavid/downloader/issues"
+  },
+  "license": "MIT",
   "author": "David Duran <dadch1404@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/totallynotdavid/downloader.git",
     "directory": "packages/core"
   },
+  "files": [
+    "dist",
+    "readme.md",
+    "LICENSE"
+  ],
+  "type": "module",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "scripts": {
     "build": "rm -rf dist && bun x bunup",
     "check": "bun run typecheck && bun run test && bun run build",
@@ -18,28 +41,5 @@
     "test:coverage": "bun test tests/replay --coverage --coverage-reporter=lcov",
     "test:update": "bun test tests/replay --update-snapshots",
     "typecheck": "bun x tsc -p tsconfig.json --noEmit"
-  },
-  "bugs": {
-    "url": "https://github.com/totallynotdavid/downloader/issues"
-  },
-  "description": "Get direct download URLs from YouTube, Instagram, TikTok, X, and more.",
-  "files": [
-    "dist",
-    "readme.md",
-    "LICENSE"
-  ],
-  "homepage": "https://github.com/totallynotdavid/downloader/tree/master/packages/core#readme",
-  "keywords": [
-    "imgur",
-    "reddit",
-    "instagram",
-    "facebook",
-    "twitter",
-    "pinterest",
-    "tiktok",
-    "downloader"
-  ],
-  "license": "MIT",
-  "type": "module",
-  "types": "dist/index.d.ts"
+  }
 }

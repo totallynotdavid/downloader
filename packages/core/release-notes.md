@@ -1,36 +1,45 @@
-@totallynotdavid/downloader 1.2.0 is out.
+@totallynotdavid/downloader 1.3.0 is out.
 
-It has been four months since 1.1.0. This is an additive release with one fix
-you will notice: Instagram post resolution works again.
+This is an additive release: Instagram requests can now carry a session, and
+four extractor fixes land with it. Code written for 1.2.0 runs unchanged.
 
-Instagram's old Android-style query now answers 401, so `resolve` failed for
-every Instagram post. It now uses the logged-out web query, which needs no login
-and returns the exact post timestamp. Redirects are no longer followed on that
-path, so a redirect to the login page is reported as an error instead of being
-parsed as HTML.
+Instagram blocks anonymous requests from many datacenter IPs and hides private
+accounts from logged-out visitors. Pass the browser's `sessionid` cookie as the
+new `cookies` option and `resolve` and `listInstagramPosts` sign in instead. The
+library never logs in itself; the session is one you already hold. Signed in,
+`listInstagramPosts` reads the grid the way the web app does, so `detail: true`
+adds no request. A cursor works only in the mode that returned it.
 
-The new `listInstagramPosts(username, options?)` returns a page of up to 12
-posts from an account in grid order, with a `cursor` for the next page. The
-profile grid carries no media URLs, so `detail: true` resolves each post and
-fills `media` and `timestamp`. It costs one extra request per post and is off by
-default to spare the rate limit. The `ListPostsOptions`, `Post` and `PostPage`
-types are exported with it.
+The new `getInstagramViewer(options)` returns `{ id, username }` for a session
+in one request. Use it to check that a session still works. A missing,
+signed-out or expired session rejects with `BlockedError`. The `InstagramViewer`
+type is exported with it.
 
-A new `BlockedError` extends `NetworkError`. Instagram throws it when it refuses
-anonymous access, such as a redirect to the login page. Code that catches
-`NetworkError` keeps working. Check for `BlockedError` first if you want to tell
-a block from other network failures.
+The fixes:
 
-The rest is internal cleanup, tests and docs. The documentation is now split
-into one page per subject under `docs/`.
+- HTTP: a lowercase caller header now replaces the default instead of joining
+  it, and the timeout now covers the response body, so a response that stalls
+  after its headers no longer hangs `resolve`.
+- Instagram: account paths such as `/ap/tagged/` reject with `ParseError`
+  instead of sending a request.
+- Reddit: share links with a query or fragment resolve again.
+- YouTube: a watch URL with `v` after another parameter is accepted, and
+  `meta.title` keeps characters such as a trailing question mark.
+
+The rest is dependency updates, tests, and a move of the source into
+`packages/core` of a workspace. The published package is the same.
+
+A command line tool, `downloader`, is now released from the same repository as
+standalone binaries on its own GitHub releases. It uses this library.
 
 ## Known problems
 
-Instagram can block anonymous requests from datacenter IPs. Retrying from the
-same IP rarely helps. Use a residential proxy; `docs/instagram.md` explains how.
+Instagram can still block anonymous requests from datacenter IPs. Pass a
+session, or use a residential proxy as `docs/instagram.md` explains.
 
 ## What to do
 
-Upgrade with `npm install @totallynotdavid/downloader@1.2.0`. No code changes
-are needed. If you resolve Instagram posts, run one before you deploy. Report
-problems at https://github.com/totallynotdavid/downloader/issues.
+Upgrade with `npm install @totallynotdavid/downloader@1.3.0`. No code changes
+are needed. Treat a `sessionid` as a password: anyone who holds it can act as
+the account. Report problems at
+https://github.com/totallynotdavid/downloader/issues.
