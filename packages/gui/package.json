@@ -3,15 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
-    "dev": "electrobun dev",
-    "build": "electrobun build --env=stable"
+    "build": "bun build src/view/index.ts --target browser --minify --outfile dist/view.txt && cp src/view/index.html dist/page.txt && cp src/view/index.css dist/style.txt",
+    "check": "bun run build && bun run typecheck && bun test tests",
+    "test": "bun run build && bun test tests",
+    "typecheck": "bun x tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@totallynotdavid/downloader": "workspace:*",
     "@totallynotdavid/downloader-shared": "workspace:*"
-  },
-  "devDependencies": {
-    "electrobun": "2.0.8"
   }
 }

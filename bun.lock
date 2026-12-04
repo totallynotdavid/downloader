@@ -20,6 +20,7 @@
       "devDependencies": {
         "@inquirer/prompts": "^8.8.1",
         "@totallynotdavid/downloader": "workspace:*",
+        "@totallynotdavid/downloader-gui": "workspace:*",
         "@totallynotdavid/downloader-shared": "workspace:*",
         "yocto-spinner": "^1.2.2",
       },
@@ -34,9 +35,6 @@
       "dependencies": {
         "@totallynotdavid/downloader": "workspace:*",
         "@totallynotdavid/downloader-shared": "workspace:*",
-      },
-      "devDependencies": {
-        "electrobun": "2.0.8",
       },
     },
     "packages/shared": {
@@ -265,8 +263,6 @@
     "coffi": ["coffi@0.1.37", "", { "dependencies": { "strip-json-comments": "^5.0.3" } }, "sha512-ewO5Xis7sw7g54yI/3lJ/nNV90Er4ZnENeDORZjrs58T70MmwKFLZgevraNCz+RmB4KDKsYT1ui1wDB36iPWqQ=="],
 
     "detect-libc": ["detect-libc@2.1.2", "", {}, "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ=="],
-
-    "electrobun": ["electrobun@2.0.8", "", { "bin": { "electrobun": "bin/electrobun.cjs" } }, "sha512-qqagv5beJtyBmw7NptqPed72hOvk74m6YsOJphjYQS68g9I7dcDCkI6LCF6Hky80d54dyF5iK84/0Fo8jDmSTw=="],
 
     "fast-string-truncated-width": ["fast-string-truncated-width@3.0.3", "", {}, "sha512-0jjjIEL6+0jag3l2XWWizO64/aZVtpiGE3t0Zgqxv0DPuxiMjvB3M24fCyhZUO4KomJQPj3LTSUnDP3GpdwC0g=="],
 

@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <title>downloader</title>
-    <link rel="stylesheet" href="index.css" />
-    <script src="index.js" type="module"></script>
+    <link rel="stylesheet" href="style.css" />
+    <script src="view.js" type="module"></script>
   </head>
   <body>
     <form id="open">
@@ -15,11 +15,12 @@
       />
       <button>Open</button>
     </form>
-    <p class="bar">
-      Saving to <span id="folder"></span>
-      <button id="choose" type="button">Change</button>
+    <form id="set-folder" class="bar">
+      <label for="folder">Saving to</label>
+      <input id="folder" spellcheck="false" />
+      <button>Save</button>
       <button id="show-history" type="button">History</button>
-    </p>
+    </form>
     <ol id="history" hidden></ol>
     <p class="bar">
       Instagram: <span id="who"></span>

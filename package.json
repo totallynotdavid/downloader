@@ -9,7 +9,7 @@
   ],
   "type": "module",
   "scripts": {
-    "check": "bun run lint && bun run --filter './packages/core' check && bun run --filter './packages/shared' check && bun run --filter './packages/cli' check",
+    "check": "bun run lint && bun run --filter './packages/core' check && bun run --filter './packages/shared' check && bun run --filter './packages/gui' check && bun run --filter './packages/cli' check",
     "fix": "oxlint --fix && oxfmt",
     "lint": "oxlint && oxfmt --check",
     "test": "bun run --filter './packages/*' test"

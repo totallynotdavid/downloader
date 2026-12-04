@@ -11,7 +11,8 @@ body {
   display: flex;
   gap: 8px;
 }
-#target {
+#target,
+#folder {
   flex: 1;
   padding: 6px 8px;
 }

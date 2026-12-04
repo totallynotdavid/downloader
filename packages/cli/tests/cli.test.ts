@@ -96,6 +96,35 @@ describe("cli", () => {
     expect(r.code).toBe(2);
   });
 
+  test("gui --no-open prints the address of a page that serves the app", async () => {
+    const child = Bun.spawn(
+      [process.execPath, ENTRY, "gui", "--no-open", "-o", config_dir],
+      {
+        env: { ...process.env, DOWNLOADER_CONFIG_DIR: config_dir },
+        stdin: "ignore",
+        stdout: "pipe",
+        stderr: "ignore",
+      },
+    );
+    try {
+      const reader = child.stdout.getReader();
+      const line = new TextDecoder().decode((await reader.read()).value);
+      const url = new URL(line.trim());
+      expect(url.hostname).toBe("127.0.0.1");
+
+      const page = await fetch(url.origin);
+      expect(await page.text()).toContain('src="view.js"');
+      const folder = await fetch(`${url.origin}/rpc/folder`, {
+        method: "POST",
+        headers: { "x-token": url.hash.slice(1) },
+        body: "{}",
+      });
+      expect(await folder.json()).toEqual({ ok: true, data: config_dir });
+    } finally {
+      child.kill();
+    }
+  });
+
   test("a post the history holds in the output dir is skipped before any request", async () => {
     const out = join(config_dir, "out");
     const file = join(out, "one.jpg");
