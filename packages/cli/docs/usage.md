@@ -33,6 +33,9 @@ Without a terminal, or with `--json`, choose the posts with a flag:
 The command fails with a usage error when none of them is given and no picker
 can open.
 
+`--all` and `--limit` download each page of posts as it arrives, so the first
+files land before the account is fully listed.
+
 A post that fails to resolve or download is reported, and the rest still
 download; the command then exits 1. A block, a rate limit or a refused session
 stops the run, since every later post would fail the same way.
@@ -80,6 +83,14 @@ and `message`.
 `NO_COLOR` turns colors off. `--debug`, or `DOWNLOADER_DEBUG=1`, prints debug
 lines. A prompt opens only when stdin and stderr are terminals and `CI` is
 unset.
+
+## Updates
+
+Once a day, a run in a terminal asks GitHub for the newest `downloader-cli`
+release. When it is newer than the running version, the run ends with a notice
+and the command that installs it. The check gives up after 1.5 seconds, and runs
+with `--json`, `--help` or `--version` skip it. `DOWNLOADER_NO_UPDATE_CHECK=1`
+turns it off.
 
 ## Exit codes
 
