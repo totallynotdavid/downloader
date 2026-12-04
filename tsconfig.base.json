@@ -26,7 +26,5 @@
     "skipLibCheck": true,
     "erasableSyntaxOnly": true,
     "types": ["node", "bun"]
-  },
-  "include": ["src/**/*", "scripts/**/*", "tests/**/*"],
-  "exclude": ["node_modules"]
+  }
 }

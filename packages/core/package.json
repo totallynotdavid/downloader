@@ -1,0 +1,45 @@
+{
+  "name": "@totallynotdavid/downloader",
+  "version": "1.2.0",
+  "author": "David Duran <dadch1404@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/totallynotdavid/downloader.git",
+    "directory": "packages/core"
+  },
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "rm -rf dist && bun x bunup",
+    "check": "bun run typecheck && bun run test && bun run build",
+    "eval": "bun scripts/eval.ts",
+    "eval:live": "bun scripts/eval.ts --live instagram",
+    "record": "bun --env-file=.env scripts/record.ts",
+    "test": "bun test tests/replay",
+    "test:coverage": "bun test tests/replay --coverage --coverage-reporter=lcov",
+    "test:update": "bun test tests/replay --update-snapshots",
+    "typecheck": "bun x tsc -p tsconfig.json --noEmit"
+  },
+  "bugs": {
+    "url": "https://github.com/totallynotdavid/downloader/issues"
+  },
+  "description": "Get direct download URLs from YouTube, Instagram, TikTok, X, and more.",
+  "files": [
+    "dist",
+    "readme.md",
+    "LICENSE"
+  ],
+  "homepage": "https://github.com/totallynotdavid/downloader/tree/master/packages/core#readme",
+  "keywords": [
+    "imgur",
+    "reddit",
+    "instagram",
+    "facebook",
+    "twitter",
+    "pinterest",
+    "tiktok",
+    "downloader"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "types": "dist/index.d.ts"
+}
