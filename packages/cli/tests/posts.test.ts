@@ -7,7 +7,10 @@ import * as core from "@totallynotdavid/downloader";
 
 const server = Bun.serve({
   port: 0,
-  fetch: () => new Response("media"),
+  fetch: (req) =>
+    new URL(req.url).pathname === "/denied"
+      ? new Response("no", { status: 403 })
+      : new Response("media"),
 });
 const base = `http://localhost:${server.port}`;
 
@@ -34,8 +37,10 @@ mock.module("@totallynotdavid/downloader", () => ({
     events.push(`resolve ${shortcode}`);
     if (shortcode === "b")
       throw new core.ParseError("no media in b", "instagram");
+    // "r" points at a CDN URL that refuses the download.
+    const media = shortcode === "r" ? `${base}/denied?sig=secret` : base;
     return {
-      urls: [{ type: "image", url: base, filename: `${shortcode}.jpg` }],
+      urls: [{ type: "image", url: media, filename: `${shortcode}.jpg` }],
       headers: {},
       meta: { title: "", author: "acct", platform: "instagram" },
     };
@@ -201,5 +206,33 @@ describe("downloader <url>...", () => {
     const { code, envelope } = await run(url("b"), "-o", out);
     expect(code).toBe(1);
     expect(envelope.error.code).toBe("parse");
+  });
+
+  test("a refused download names the host and not the signed URL", async () => {
+    const { code, envelope } = await run(url("r"), "-o", out);
+    expect(code).toBe(1);
+    expect(envelope.error).toEqual({
+      code: "refused",
+      message: `HTTP 403 from localhost:${server.port}`,
+      hint: expect.stringContaining("another network"),
+    });
+  });
+
+  test("--debug logs each request without its query", async () => {
+    const lines: string[] = [];
+    const write = process.stderr.write;
+    process.stderr.write = ((chunk: string) => {
+      lines.push(chunk);
+      return true;
+    }) as typeof process.stderr.write;
+    try {
+      await run(url("r"), "-o", out, "--debug");
+    } finally {
+      process.stderr.write = write;
+    }
+    expect(lines.join("")).toContain(
+      `[debug] GET localhost:${server.port}/denied -> 403`,
+    );
+    expect(lines.join("")).not.toContain("secret");
   });
 });

@@ -9,7 +9,9 @@ beforeAll(() => {
   server = Bun.serve({
     port: 0,
     fetch(request) {
-      if (new URL(request.url).pathname === "/stall") {
+      const path = new URL(request.url).pathname;
+      if (path === "/denied") return new Response("no", { status: 403 });
+      if (path === "/stall") {
         return new Response(
           new ReadableStream({
             start(controller) {
@@ -38,6 +40,17 @@ test("a caller header replaces the default whatever its case", async () => {
   });
   expect(((await post.json()) as { contentType: string }).contentType).toBe(
     "text/plain",
+  );
+});
+
+test("an error status names the host and not the URL", async () => {
+  const error = await http_get(`${origin}/denied?sig=secret`).then(
+    () => undefined,
+    (e: unknown) => e,
+  );
+  expect(error).toBeInstanceOf(NetworkError);
+  expect((error as NetworkError).message).toBe(
+    `HTTP 403 from localhost:${server.port}`,
   );
 });
 
