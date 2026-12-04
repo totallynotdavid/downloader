@@ -1,7 +1,10 @@
 import { type MediaResult, resolve } from "@totallynotdavid/downloader";
-import { download } from "./download.ts";
+import {
+  type Cookies,
+  download,
+  with_session,
+} from "@totallynotdavid/downloader-shared";
 import { color, format_bytes, log, spin } from "./output.ts";
-import { type Cookies, with_session } from "./session.ts";
 
 export type Saved = {
   url: string;

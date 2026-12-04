@@ -39,6 +39,7 @@
   "devDependencies": {
     "@inquirer/prompts": "^8.8.1",
     "@totallynotdavid/downloader": "workspace:*",
+    "@totallynotdavid/downloader-shared": "workspace:*",
     "yocto-spinner": "^1.2.2"
   },
   "engines": {

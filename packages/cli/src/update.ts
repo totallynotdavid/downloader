@@ -1,5 +1,5 @@
 import pkg from "../package.json" with { type: "json" };
-import { read_config, write_config } from "./config.ts";
+import { read_config, write_config } from "@totallynotdavid/downloader-shared";
 import { color, debug, log } from "./output.ts";
 
 const RELEASES =

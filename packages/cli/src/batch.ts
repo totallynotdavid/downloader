@@ -1,7 +1,7 @@
 import { describe } from "./errors.ts";
 import { resolve_url, type Saved, save_media } from "./fetch-media.ts";
 import { color, log, success, warn } from "./output.ts";
-import type { Cookies } from "./session.ts";
+import type { Cookies } from "@totallynotdavid/downloader-shared";
 
 export type Failed = { url: string; code: string; message: string };
 

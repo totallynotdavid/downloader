@@ -1,5 +1,10 @@
 import pkg from "../package.json" with { type: "json" };
-import { account } from "./accounts.ts";
+import {
+  account,
+  on_debug,
+  read_config,
+  write_config,
+} from "@totallynotdavid/downloader-shared";
 import { type CommandSpec, closest, help, UsageError } from "./args.ts";
 import {
   login_spec,
@@ -11,11 +16,11 @@ import {
 } from "./commands/auth.ts";
 import { get_spec, run_get } from "./commands/get.ts";
 import { posts_spec, run_posts } from "./commands/posts.ts";
-import { read_config, write_config } from "./config.ts";
 import { describe } from "./errors.ts";
 import {
   color,
   data,
+  debug,
   debugging,
   error,
   interactive,
@@ -154,6 +159,7 @@ export async function main(argv: string[]): Promise<number> {
     json: argv.includes("--json"),
     debug: argv.includes("--debug"),
   });
+  on_debug(debug);
   if (debugging()) trace_requests();
   const finish_update_check = wants_update_check(argv)
     ? start_update_check()

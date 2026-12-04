@@ -6,10 +6,9 @@ import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
 import { UsageError } from "./args.ts";
-import { on_instagram } from "./cookies.ts";
+import { type Cookies, on_instagram } from "@totallynotdavid/downloader-shared";
 import { CliError } from "./errors.ts";
 import { debug } from "./output.ts";
-import type { Cookies } from "./session.ts";
 
 type Chromium = {
   name: string;

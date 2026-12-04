@@ -1,11 +1,14 @@
 import { resolve as resolve_path } from "node:path";
 import { checkbox } from "@inquirer/prompts";
 import type { Post } from "@totallynotdavid/downloader";
-import { type Account, account } from "../accounts.ts";
+import {
+  type Account,
+  account,
+  Pager,
+} from "@totallynotdavid/downloader-shared";
 import { type CommandSpec, parse, UsageError } from "../args.ts";
 import { report, save_batch } from "../batch.ts";
 import { color, data, interactive, json_ok, log, spin } from "../output.ts";
-import { Pager } from "../pager.ts";
 import { OUT_FLAG } from "./get.ts";
 
 export const posts_spec: CommandSpec = {

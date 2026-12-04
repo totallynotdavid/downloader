@@ -20,6 +20,7 @@
       "devDependencies": {
         "@inquirer/prompts": "^8.8.1",
         "@totallynotdavid/downloader": "workspace:*",
+        "@totallynotdavid/downloader-shared": "workspace:*",
         "yocto-spinner": "^1.2.2",
       },
     },
@@ -32,9 +33,17 @@
       "version": "0.0.0",
       "dependencies": {
         "@totallynotdavid/downloader": "workspace:*",
+        "@totallynotdavid/downloader-shared": "workspace:*",
       },
       "devDependencies": {
         "electrobun": "2.0.8",
+      },
+    },
+    "packages/shared": {
+      "name": "@totallynotdavid/downloader-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@totallynotdavid/downloader": "workspace:*",
       },
     },
   },
@@ -194,6 +203,8 @@
     "@totallynotdavid/downloader-cli": ["@totallynotdavid/downloader-cli@workspace:packages/cli"],
 
     "@totallynotdavid/downloader-gui": ["@totallynotdavid/downloader-gui@workspace:packages/gui"],
+
+    "@totallynotdavid/downloader-shared": ["@totallynotdavid/downloader-shared@workspace:packages/shared"],
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.4", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A=="],
 

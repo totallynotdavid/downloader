@@ -2,9 +2,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { resolve } from "@totallynotdavid/downloader";
 import { BrowserView, BrowserWindow, Utils } from "electrobun/main";
-import { account } from "../../../cli/src/accounts.ts";
-import { download } from "../../../cli/src/download.ts";
-import { Pager } from "../../../cli/src/pager.ts";
+import { account, download, Pager } from "@totallynotdavid/downloader-shared";
 import type { DownloaderRPC, Target } from "../shared/rpc.ts";
 
 let folder = join(homedir(), "Downloads");

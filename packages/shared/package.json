@@ -1,0 +1,17 @@
+{
+  "name": "@totallynotdavid/downloader-shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check": "bun run typecheck && bun run test",
+    "test": "bun test tests",
+    "typecheck": "bun x tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@totallynotdavid/downloader": "workspace:*"
+  }
+}

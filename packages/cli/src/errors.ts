@@ -4,6 +4,7 @@ import {
   ParseError,
   PlatformNotSupportedError,
 } from "@totallynotdavid/downloader";
+import { SessionRefusedError } from "@totallynotdavid/downloader-shared";
 import { UsageError } from "./args.ts";
 
 export const ISSUES_URL =
@@ -50,6 +51,14 @@ export function describe(e: unknown): Failure {
     );
   }
   if (e instanceof CliError) return failure(e.code, e.message, 1, e.hint);
+  if (e instanceof SessionRefusedError) {
+    return failure(
+      "session_refused",
+      e.message,
+      1,
+      "Run downloader whoami to check it, then downloader login to replace it.",
+    );
+  }
   if (e instanceof PlatformNotSupportedError) {
     return failure(
       "unsupported",

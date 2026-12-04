@@ -1,6 +1,6 @@
 import { BlockedError, type Post } from "@totallynotdavid/downloader";
 import type { Account } from "./accounts.ts";
-import { debug } from "./output.ts";
+import { debug } from "./log.ts";
 import { type Cookies, saved_cookies, session_refused } from "./session.ts";
 
 // Pages through an account's posts. An Instagram listing starts anonymous and

@@ -7,8 +7,13 @@ import {
 } from "@totallynotdavid/downloader";
 import { type CommandSpec, parse, UsageError } from "../args.ts";
 import { BROWSERS, browser_cookies } from "../browsers.ts";
-import { read_auth, write_auth } from "../config.ts";
-import { parse_cookies, parse_sessionid } from "../cookies.ts";
+import {
+  type Cookies,
+  parse_cookies,
+  parse_sessionid,
+  read_auth,
+  write_auth,
+} from "@totallynotdavid/downloader-shared";
 import { CliError } from "../errors.ts";
 import {
   color,
@@ -19,7 +24,6 @@ import {
   spin,
   success,
 } from "../output.ts";
-import type { Cookies } from "../session.ts";
 
 const PLATFORMS = ["instagram"];
 

@@ -8,7 +8,8 @@
     "build": "electrobun build --env=stable"
   },
   "dependencies": {
-    "@totallynotdavid/downloader": "workspace:*"
+    "@totallynotdavid/downloader": "workspace:*",
+    "@totallynotdavid/downloader-shared": "workspace:*"
   },
   "devDependencies": {
     "electrobun": "2.0.8"

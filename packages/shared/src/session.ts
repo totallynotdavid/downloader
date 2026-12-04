@@ -1,9 +1,15 @@
 import { BlockedError } from "@totallynotdavid/downloader";
 import { read_auth } from "./config.ts";
-import { CliError } from "./errors.ts";
-import { debug } from "./output.ts";
+import { debug } from "./log.ts";
 
 export type Cookies = Record<string, string>;
+
+export class SessionRefusedError extends Error {
+  constructor() {
+    super("Instagram refused the saved session too");
+    this.name = "SessionRefusedError";
+  }
+}
 
 export async function saved_cookies(): Promise<Cookies | undefined> {
   return (await read_auth()).instagram?.cookies;
@@ -14,11 +20,7 @@ export async function saved_cookies(): Promise<Cookies | undefined> {
 // block hint would mislead.
 export function session_refused(e: unknown): never {
   if (!(e instanceof BlockedError)) throw e;
-  throw new CliError(
-    "session_refused",
-    "Instagram refused the saved session too",
-    "Run downloader whoami to check it, then downloader login to replace it.",
-  );
+  throw new SessionRefusedError();
 }
 
 // Anonymous first: a request made with the account can get the account
