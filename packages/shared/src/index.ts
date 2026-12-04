@@ -9,7 +9,12 @@ export {
   write_auth,
   write_config,
 } from "./config.ts";
-export { on_instagram, parse_cookies, parse_sessionid } from "./cookies.ts";
+export {
+  on_instagram,
+  parse_cookies,
+  parse_sessionid,
+  pasted_cookies,
+} from "./cookies.ts";
 export {
   type DownloadJob,
   type DownloadResult,
@@ -24,6 +29,7 @@ export {
   saved_posts,
 } from "./history.ts";
 export { on_debug } from "./log.ts";
+export { forget_session, save_session, saved_username } from "./login.ts";
 export { Pager } from "./pager.ts";
 export {
   type Cookies,

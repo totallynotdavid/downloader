@@ -9,10 +9,11 @@ import { type CommandSpec, parse, UsageError } from "../args.ts";
 import { BROWSERS, browser_cookies } from "../browsers.ts";
 import {
   type Cookies,
+  forget_session,
   parse_cookies,
   parse_sessionid,
   read_auth,
-  write_auth,
+  save_session,
 } from "@totallynotdavid/downloader-shared";
 import { CliError } from "../errors.ts";
 import {
@@ -168,13 +169,7 @@ export async function run_login(argv: string[]): Promise<number> {
     : await ask_cookies(file);
 
   const viewer = await check_session(cookies, "That session is not signed in");
-  const auth = await read_auth();
-  auth.instagram = {
-    cookies,
-    username: viewer.username,
-    saved_at: new Date().toISOString(),
-  };
-  await write_auth(auth);
+  await save_session(cookies, viewer.username);
   success(`Logged in to Instagram as ${color.bold(`@${viewer.username}`)}`);
   if (flags["json"]) {
     json_ok({ platform: "instagram", username: viewer.username });
@@ -184,10 +179,7 @@ export async function run_login(argv: string[]): Promise<number> {
 
 export async function run_logout(argv: string[]): Promise<number> {
   const { flags } = parse(logout_spec, argv);
-  const auth = await read_auth();
-  const had = Boolean(auth.instagram);
-  delete auth.instagram;
-  await write_auth(auth);
+  const had = await forget_session();
   log(had ? "Logged out of Instagram." : "No Instagram session was saved.");
   if (flags["json"]) json_ok({ platform: "instagram", removed: had });
   return 0;

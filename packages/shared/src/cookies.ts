@@ -66,3 +66,12 @@ export function parse_sessionid(text: string): string {
     .replace(/;$/, "")
     .trim();
 }
+
+// One paste box takes a cookie export or a bare sessionid. Returns no
+// cookies when the text holds no session.
+export function pasted_cookies(text: string): Cookies {
+  const cookies = parse_cookies(text);
+  if (cookies["sessionid"]) return cookies;
+  const sessionid = parse_sessionid(text);
+  return /^[^\s[{]+$/.test(sessionid) ? { sessionid } : {};
+}
