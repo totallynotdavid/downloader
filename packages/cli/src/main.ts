@@ -15,12 +15,14 @@ import { describe } from "./errors.ts";
 import {
   color,
   data,
+  debugging,
   error,
   interactive,
   json_error,
   log,
   set_output,
 } from "./output.ts";
+import { trace_requests } from "./trace.ts";
 import { start_update_check } from "./update.ts";
 
 type Command = { spec: CommandSpec; run: (argv: string[]) => Promise<number> };
@@ -151,6 +153,7 @@ export async function main(argv: string[]): Promise<number> {
     json: argv.includes("--json"),
     debug: argv.includes("--debug"),
   });
+  if (debugging()) trace_requests();
   const finish_update_check = wants_update_check(argv)
     ? start_update_check()
     : undefined;

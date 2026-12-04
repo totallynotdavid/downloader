@@ -26,6 +26,12 @@ function merge_headers(headers: Record<string, string>): Headers {
   return merged;
 }
 
+// Errors name the host only: request URLs carry signed tokens and session
+// parameters that do not belong in a message a user pastes into an issue.
+function host(url: string): string {
+  return new URL(url).host;
+}
+
 async function send(
   url: string,
   init: SendInit,
@@ -47,7 +53,7 @@ async function send(
     if (!res.ok) {
       await res.body?.cancel();
       throw new NetworkError(
-        `HTTP ${res.status}: ${res.statusText}`,
+        `HTTP ${res.status} from ${host(url)}`,
         res.status,
       );
     }
@@ -60,11 +66,11 @@ async function send(
     });
   } catch (e: unknown) {
     if (e instanceof Error && e.name === "AbortError") {
-      throw new NetworkError("Request timeout", 408);
+      throw new NetworkError(`${host(url)} did not answer in time`, 408);
     }
     if (e instanceof NetworkError) throw e;
     const message = e instanceof Error ? e.message : "Unknown error";
-    throw new NetworkError(message);
+    throw new NetworkError(`${host(url)}: ${message}`);
   } finally {
     clearTimeout(timeout);
   }

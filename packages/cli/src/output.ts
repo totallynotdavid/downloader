@@ -52,6 +52,10 @@ export function error(text: string, hint?: string) {
   if (hint) err.write(`${color.dim(hint)}\n`);
 }
 
+export function debugging(): boolean {
+  return debug_on;
+}
+
 export function debug(text: string) {
   if (debug_on) err.write(`${color.dim(`[debug] ${text}`)}\n`);
 }

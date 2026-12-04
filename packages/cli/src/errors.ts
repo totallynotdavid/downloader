@@ -76,6 +76,14 @@ export function describe(e: unknown): Failure {
         "The site is rate limiting this network. Wait a few minutes and retry.",
       );
     }
+    if (e.statusCode === 401 || e.statusCode === 403) {
+      return failure(
+        "refused",
+        e.message,
+        1,
+        "The site refused the request from this network. Retry later or from another network.",
+      );
+    }
     return failure("network", e.message, 1);
   }
   if (e instanceof ParseError) {

@@ -85,7 +85,9 @@ async function request(
   }
   if (!res.ok || !res.body) {
     await res.body?.cancel();
-    throw new NetworkError(`HTTP ${res.status} for ${url}`, res.status);
+    // The host only: a CDN URL carries signed tokens.
+    const host = new URL(url).host;
+    throw new NetworkError(`HTTP ${res.status} from ${host}`, res.status);
   }
   return res;
 }
