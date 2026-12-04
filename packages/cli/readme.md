@@ -38,7 +38,8 @@ downloader https://www.instagram.com/p/C9QHtY2Pbor/
 - `-o <dir>` saves into a directory. Files that already exist are skipped, and a
   download is written to a `.part` file until it completes.
 - `downloader login` saves an Instagram session for blocked networks and private
-  accounts. `whoami` and `logout` check and delete it.
+  accounts, from a signed-in browser with `--browser firefox` or from a pasted
+  cookie. `whoami` and `logout` check and delete it.
 - `--json` prints one result envelope on stdout for scripts.
 
 ## Documentation

@@ -50,9 +50,18 @@ The command prints where to find the `sessionid` cookie, reads it from a hidden
 prompt, checks it with Instagram and saves it. Other inputs:
 
 ```sh
+downloader login --browser firefox
 downloader login --cookies cookies.txt
 pbpaste | downloader login
 ```
+
+`--browser` reads the Instagram cookies from a browser signed in to
+instagram.com: `firefox`, `chrome`, `chromium`, `brave` or `edge`. When several
+profiles are signed in, the one whose cookies changed last wins. Firefox works
+on every system. Chromium browsers work on Linux and macOS: on Linux the
+password comes from the keyring through `secret-tool`, on macOS from the
+Keychain, which may ask for permission. On Windows they encrypt cookies with a
+key only the browser can read, so use Firefox or `--cookies` there.
 
 `--cookies` reads a Netscape `cookies.txt` or a JSON export from a browser
 extension. Piped input is the `sessionid` value.
