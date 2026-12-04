@@ -75,6 +75,13 @@ body {
 #grid label.saved img {
   opacity: 0.5;
 }
+#pasted {
+  flex: 1;
+  padding: 6px 8px;
+}
+#login {
+  font-size: 12px;
+}
 #history {
   max-height: 240px;
   overflow-y: auto;

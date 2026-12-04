@@ -1,17 +1,26 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { type Post, resolve } from "@totallynotdavid/downloader";
+import {
+  BlockedError,
+  getInstagramViewer,
+  type Post,
+  resolve,
+} from "@totallynotdavid/downloader";
 import {
   account,
   download,
+  forget_session,
   history_key,
   Pager,
+  pasted_cookies,
   read_history,
   remember,
+  save_session,
   saved_posts,
+  saved_username,
 } from "@totallynotdavid/downloader-shared";
 import { BrowserView, BrowserWindow, Utils } from "electrobun/main";
-import type { DownloaderRPC, Target, Tile } from "../shared/rpc.ts";
+import type { DownloaderRPC, Login, Target, Tile } from "../shared/rpc.ts";
 
 const HISTORY_SHOWN = 100;
 
@@ -86,6 +95,25 @@ async function save(urls: string[]) {
   }
 }
 
+// Saves the session only after Instagram accepts it, the way the CLI's login
+// does, so both read one checked auth file.
+async function login(pasted: string): Promise<Login> {
+  const cookies = pasted_cookies(pasted);
+  if (!cookies["sessionid"]) {
+    return { error: "Paste the sessionid cookie or a cookie export." };
+  }
+  try {
+    const viewer = await getInstagramViewer({ cookies });
+    await save_session(cookies, viewer.username);
+    return { username: viewer.username };
+  } catch (e) {
+    if (e instanceof BlockedError) {
+      return { error: "Instagram says that session is not signed in." };
+    }
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 const rpc = BrowserView.defineRPC<DownloaderRPC>({
   maxRequestTime: 120_000,
   handlers: {
@@ -113,6 +141,11 @@ const rpc = BrowserView.defineRPC<DownloaderRPC>({
       history: async () => (await read_history()).slice(0, HISTORY_SHOWN),
       reveal: ({ path }) => {
         Utils.showItemInFolder(path);
+      },
+      session: async () => (await saved_username()) ?? null,
+      login: ({ pasted }) => login(pasted),
+      logout: async () => {
+        await forget_session();
       },
     },
     messages: {},

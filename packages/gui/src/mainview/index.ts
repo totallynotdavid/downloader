@@ -151,4 +151,44 @@ $("show-history").addEventListener("click", async () => {
   history.hidden = false;
 });
 
+const login = $<HTMLFormElement>("login");
+const pasted = $<HTMLInputElement>("pasted");
+
+function signed_in(username: string | null) {
+  $("who").textContent =
+    username === null
+      ? "not logged in"
+      : username
+        ? `@${username}`
+        : "logged in";
+  $("show-login").textContent = username === null ? "Log in" : "Replace";
+  $("logout").hidden = username === null;
+}
+
+$("show-login").addEventListener("click", () => {
+  login.hidden = !login.hidden;
+  if (!login.hidden) pasted.focus();
+});
+
+login.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const result_line = $("login-status");
+  result_line.textContent = "Checking the session with Instagram…";
+  const result = await request.login({ pasted: pasted.value });
+  if ("error" in result) {
+    result_line.textContent = result.error;
+    return;
+  }
+  pasted.value = "";
+  result_line.textContent = "";
+  login.hidden = true;
+  signed_in(result.username);
+});
+
+$("logout").addEventListener("click", async () => {
+  await request.logout({});
+  signed_in(null);
+});
+
 $("folder").textContent = await request.folder({});
+signed_in(await request.session({}));

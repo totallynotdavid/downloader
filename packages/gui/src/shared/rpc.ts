@@ -25,6 +25,8 @@ export type Finished = {
   error?: string;
 };
 
+export type Login = { username: string } | { error: string };
+
 export type DownloaderRPC = {
   bun: {
     requests: {
@@ -35,6 +37,10 @@ export type DownloaderRPC = {
       folder: { params: {}; response: string };
       history: { params: {}; response: Saved[] };
       reveal: { params: { path: string }; response: void };
+      // The saved session's account, "" when it has no name, or null.
+      session: { params: {}; response: string | null };
+      login: { params: { pasted: string }; response: Login };
+      logout: { params: {}; response: void };
     };
     messages: {};
   };

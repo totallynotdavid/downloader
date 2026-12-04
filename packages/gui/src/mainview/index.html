@@ -21,6 +21,34 @@
       <button id="show-history" type="button">History</button>
     </p>
     <ol id="history" hidden></ol>
+    <p class="bar">
+      Instagram: <span id="who"></span>
+      <button id="show-login" type="button">Log in</button>
+      <button id="logout" type="button" hidden>Log out</button>
+    </p>
+    <form id="login" hidden>
+      <ol>
+        <li>Open https://www.instagram.com in your browser and sign in.</li>
+        <li>
+          Open the developer tools (F12) and go to Application › Cookies
+          (Storage › Cookies in Firefox).
+        </li>
+        <li>
+          Select https://www.instagram.com and copy the value of the sessionid
+          cookie. A cookies.txt or JSON export works too.
+        </li>
+      </ol>
+      <p class="bar">
+        <input
+          id="pasted"
+          type="password"
+          placeholder="sessionid"
+          autocomplete="off"
+        />
+        <button id="save-login">Save</button>
+      </p>
+      <p id="login-status"></p>
+    </form>
     <p id="status"></p>
     <section id="grid"></section>
     <p class="bar">
