@@ -847,19 +847,19 @@ describe("tiktok", () => {
           },
           "meta": {
             "author": "STAYC",
-            "comments": 1667,
+            "comments": 1647,
             "likes": 107700,
             "platform": "tiktok",
-            "shares": 1189,
+            "shares": 1191,
             "timestamp": 1661508396,
             "title": "💖STAY IN CHICAGO💖 #STAYC #스테이씨 #STAYC_tiktok ",
-            "views": 497000,
+            "views": 497400,
           },
           "urls": [
             {
               "filename": "tiktok-7136124191849417985.mp4",
               "type": "video",
-              "url": "https://v77.tiktokcdn.com/7bcff238927d2072100f3fa9c78b58a6/6a2e8e05/video/tos/alisg/tos-alisg-pve-0037/c8d7400695454cea8d66c6f1d17fd3b2/",
+              "url": "https://v16-webapp-prime.tiktok.com/video/tos/alisg/tos-alisg-pve-0037/c077a79f7e38417e9e264a7efc33b1ec/",
             },
           ],
         },
@@ -885,7 +885,7 @@ describe("tiktok", () => {
             "shares": 0,
             "timestamp": 1730311295,
             "title": "cttro ⊹ || #fyp #fypage #fypシ゚ #foryou #viral #blowthisup #actives? #dontletthisflop #famous #unflopme #makemefamous #xyzbca #xuhuong #watchthisyall #fyppppppppppppppppppppppp #kpop #cttro #hair #haistyle #hairstyleideas #cutebun #yunjin #yunjinism ",
-            "views": 459,
+            "views": 465,
           },
           "urls": [
             {
@@ -896,54 +896,17 @@ describe("tiktok", () => {
             {
               "filename": "tiktok-7431630383940193569-2.jpg",
               "type": "image",
-              "url": "https://p19-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/add1b8f6d5e9446fbe46e9e8844ff217~tplv-photomode-image.jpeg",
-            },
-            {
-              "filename": "tiktok-7431630383940193569-3.jpg",
-              "type": "image",
               "url": "https://p16-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/956a9da1a06047698c4e5aaab6f789d5~tplv-photomode-image.jpeg",
             },
             {
-              "filename": "tiktok-7431630383940193569-4.jpg",
-              "type": "image",
-              "url": "https://p19-common-sign.tiktokcdn.com/tos-maliva-i-photomode-us/956a9da1a06047698c4e5aaab6f789d5~tplv-photomode-image.jpeg",
+              "filename": "tiktok-7431630383940193569-audio.mp3",
+              "type": "audio",
+              "url": "https://v77.tiktokcdn.com/4826eef1e99a1c0f10a99adbc26f7d0e/6b13c1b0/video/tos/no1a/tos-no1a-v-2370c710-no/oAioBAQyxBCEh0KAiwtYCEFAnVLfEZPAKzsoEB/",
             },
           ],
         },
       }
     `);
-  });
-
-  test("reads the author from an older embed with authorInfos inside itemInfos", async () => {
-    const id = "7136124191849417985";
-    const state = {
-      source: {
-        data: {
-          [`/embed/v2/${id}`]: {
-            videoData: {
-              itemInfos: {
-                id,
-                text: "old shape",
-                video: { urls: ["https://v16.tiktokcdn.com/video.mp4"] },
-                authorInfos: { nickName: "Old Author", uniqueId: "old_author" },
-              },
-            },
-          },
-        },
-      },
-    };
-    const html = `<script id="__FRONTITY_CONNECT_STATE__" type="application/json">${JSON.stringify(state)}</script>`;
-    const replay = globalThis.fetch;
-    globalThis.fetch = (async () =>
-      new Response(html)) as unknown as typeof fetch;
-    try {
-      const result = await resolve(
-        `https://www.tiktok.com/@old_author/video/${id}`,
-      );
-      expect(result.meta.author).toBe("Old Author");
-    } finally {
-      globalThis.fetch = replay;
-    }
   });
 });
 

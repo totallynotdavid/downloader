@@ -165,13 +165,17 @@ export function install_record(): () => void {
   const proxy = resolve_proxy();
   console.error(`[transport] RECORD via ${redact(proxy)}`);
   const real_fetch = globalThis.fetch;
+  // A request repeated in one run, such as a retry after a challenge, goes to
+  // the network again, so the cassette keeps the last answer.
+  const written = new Set<string>();
   return install_fetch((async (
     input: string | URL | Request,
     init?: RequestInit,
   ) => {
     const key = request_key(input, init);
-    const hit = cassette_hit(key);
+    const hit = written.has(key.path) ? undefined : cassette_hit(key);
     if (hit) return hit;
+    written.add(key.path);
 
     const exit = record_proxy(key.url, proxy);
     const res = await real_fetch(key.url, {
