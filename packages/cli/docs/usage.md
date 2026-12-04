@@ -1,0 +1,90 @@
+# Usage
+
+## Download a post
+
+```sh
+downloader https://youtu.be/dQw4w9WgXcQ -o videos
+```
+
+`downloader <url>` resolves the post and saves each media item into the
+directory given by `-o`, or the current directory. A file that already exists is
+skipped. A download is written to `<name>.part` and renamed when complete. When
+the media host refuses an expired URL, the post is resolved once more.
+
+## Pick posts from an Instagram account
+
+```sh
+downloader @natgeo
+```
+
+In a terminal this opens a checkbox list of the newest posts. "Load more posts…"
+fetches the next page and keeps what is already checked. Only the checked posts
+are resolved and downloaded.
+
+Without a terminal, or with `--json`, choose the posts with a flag:
+
+| Flag            | Downloads                                                      |
+| --------------- | -------------------------------------------------------------- |
+| `--all`         | Every post.                                                    |
+| `--limit <n>`   | The newest `n` posts.                                          |
+| `--pick <list>` | Posts by number, as `--list` prints them: `1,3,5-8`.           |
+| `--list`        | Nothing. Prints the newest posts with their numbers and exits. |
+
+The command fails with a usage error when none of them is given and no picker
+can open.
+
+## Log in to Instagram
+
+```sh
+downloader login
+```
+
+The command prints where to find the `sessionid` cookie, reads it from a hidden
+prompt, checks it with Instagram and saves it. Other inputs:
+
+```sh
+downloader login --cookies cookies.txt
+pbpaste | downloader login
+```
+
+`--cookies` reads a Netscape `cookies.txt` or a JSON export from a browser
+extension. Piped input is the `sessionid` value.
+
+Requests go out without the session first. The saved session is used only when
+Instagram refuses an anonymous request, which happens on blocked networks and
+for private accounts. Treat the session as a password: anyone who holds it can
+act as the account.
+
+`downloader whoami` prints the account of the saved session. `downloader logout`
+deletes it.
+
+## Output
+
+Progress, prompts and errors go to stderr. Data goes to stdout: the post list of
+`--list`, the account of `whoami`. `--json` prints one envelope on stdout and
+turns prompts off:
+
+```json
+{ "ok": true, "data": [], "meta": {} }
+{ "ok": false, "error": { "code": "not_logged_in", "message": "No Instagram session is saved", "hint": "Run downloader login." } }
+```
+
+`NO_COLOR` turns colors off. `--debug`, or `DOWNLOADER_DEBUG=1`, prints debug
+lines. A prompt opens only when stdin and stderr are terminals and `CI` is
+unset.
+
+## Exit codes
+
+| Code  | Meaning                                                        |
+| ----- | -------------------------------------------------------------- |
+| `0`   | Success.                                                       |
+| `1`   | The request failed: network, block, missing post, parse error. |
+| `2`   | Usage error or unsupported URL.                                |
+| `130` | The prompt was cancelled.                                      |
+
+## Config directory
+
+The tool keeps `config.json` and `auth.json` in `$XDG_CONFIG_HOME/downloader`,
+which defaults to `~/.config/downloader`, or `%APPDATA%\downloader` on Windows.
+`DOWNLOADER_CONFIG_DIR` overrides the path. `auth.json` holds the session with
+mode `0600`.

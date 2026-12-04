@@ -96,4 +96,4 @@ const EXTRACTORS = new Map<string, ExtractorFn>([
 - Keep platform extractors independent. The Instagram modules share their
   GraphQL client and media parser.
 
-Code style is in [Contributing](../.github/CONTRIBUTING.md#code-style).
+Code style is in [Contributing](../../../.github/CONTRIBUTING.md#code-style).

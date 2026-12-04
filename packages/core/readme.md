@@ -3,7 +3,11 @@
 `@totallynotdavid/downloader` is a TypeScript library for applications that need
 direct media URLs from public social posts. Pass a post URL to `resolve`, then
 fetch the returned media with the returned headers. The library parses public
-responses; it does not download files, log in, or run a browser.
+responses; it does not download files or run a browser. For Instagram it can use
+a session you pass in, but it never logs in itself.
+
+To download from the terminal, use the command line tool,
+[`@totallynotdavid/downloader-cli`](https://github.com/totallynotdavid/downloader/tree/master/packages/cli#readme).
 
 ## Install
 
@@ -41,7 +45,8 @@ through `listInstagramPosts`.
 - [Errors](docs/errors.md) covers the exported error classes.
 - [Architecture](docs/architecture.md) maps the source modules and request path.
 
-[Contributing](.github/CONTRIBUTING.md) covers local setup and checks.
+[Contributing](https://github.com/totallynotdavid/downloader/blob/master/.github/CONTRIBUTING.md)
+covers local setup and checks.
 
 ## License
 

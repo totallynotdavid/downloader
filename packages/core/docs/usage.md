@@ -75,10 +75,11 @@ await resolve(url, {
 });
 ```
 
-| Option    | Meaning                                                                                                                       |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `timeout` | Milliseconds allowed for each request. The default is 10,000. YouTube uses 15,000 for its requests when no value is supplied. |
-| `headers` | Additional request headers. Extractors that require an app-specific user agent may override it.                               |
+| Option    | Meaning                                                                                                                                |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `timeout` | Milliseconds allowed for each request. The default is 10,000. YouTube uses 15,000 for its requests when no value is supplied.          |
+| `headers` | Additional request headers. Extractors that require an app-specific user agent may override it.                                        |
+| `cookies` | Cookies by name. Only Instagram reads them, and only when they hold a `sessionid`. See [Instagram](./instagram.md#signed-in-requests). |
 
 Some posts require several requests. `timeout` applies to each request, not to
 the complete `resolve` call.

@@ -16,7 +16,7 @@ Error
 | --------------------------- | --------------------------------------------- | --------------------- |
 | `PlatformNotSupportedError` | No extractor matches the URL hostname.        |                       |
 | `NetworkError`              | A request failed or the target was not found. | `statusCode?: number` |
-| `BlockedError`              | Instagram refused anonymous access.           | `statusCode?: number` |
+| `BlockedError`              | Instagram refused the request or the session. | `statusCode?: number` |
 | `ParseError`                | The URL or response could not be interpreted. | `platform: string`    |
 
 `BlockedError` extends `NetworkError`. Check it before `NetworkError` when the
@@ -32,8 +32,9 @@ A timeout uses status `408`. A failure before a response, such as a DNS error,
 has no status. Instagram uses status `404` for a missing post or account.
 
 Instagram uses `BlockedError` for redirects to login, login-required responses,
-rate limits, and posts hidden from logged-out visitors. Other platforms report
-an HTTP refusal as `NetworkError`.
+rate limits, and posts hidden from logged-out visitors. With `cookies`, it also
+reports a missing, signed-out or expired session. Other platforms report an HTTP
+refusal as `NetworkError`.
 
 ## Parse errors
 

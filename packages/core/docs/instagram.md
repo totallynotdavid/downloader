@@ -1,8 +1,10 @@
 # Instagram
 
-The package has two Instagram entry points. `resolve` returns media for one
-post. `listInstagramPosts` returns a page of an account's posts. Both use
-Instagram's logged-out web endpoint and require no login.
+The package has three Instagram entry points. `resolve` returns media for one
+post. `listInstagramPosts` returns a page of an account's posts.
+`getInstagramViewer` checks a session. The first two use Instagram's logged-out
+web endpoint and require no login. With a `sessionid` cookie they sign in
+instead; see [Signed-in requests](#signed-in-requests).
 
 ## Resolve a post
 
@@ -70,8 +72,10 @@ A leading `@` is optional. The username that remains must match
 `[A-Za-z0-9._]{1,30}`. Invalid usernames and malformed cursors reject before a
 request.
 
-Pass `cursor` unchanged to fetch the next page. It is absent on the last page.
-An unknown account rejects with a `NetworkError` whose `statusCode` is `404`. An
+Pass `cursor` unchanged to fetch the next page. It is absent on the last page. A
+cursor works only in the mode that returned it: a signed-out cursor with a
+`sessionid`, or a signed-in cursor without one, rejects with a `ParseError`. An
+unknown account rejects with a `NetworkError` whose `statusCode` is `404`. An
 account with no posts returns `{ posts: [] }`.
 
 `url` is an Instagram reel URL for reels and a post URL for other items.
@@ -96,3 +100,37 @@ the runtime when it supports proxy environment variables. Node 24 or later
 requires `NODE_USE_ENV_PROXY=1` for that configuration.
 
 See [Errors](./errors.md) for all Instagram block cases.
+
+## Signed-in requests
+
+A blocked IP or a private account needs a session. Pass the browser's Instagram
+cookies as `cookies`; the `sessionid` cookie alone is enough. The other cookie
+the API needs, `ds_user_id`, is read from the start of the `sessionid`.
+
+```typescript
+import {
+  getInstagramViewer,
+  listInstagramPosts,
+  resolve,
+} from "@totallynotdavid/downloader";
+
+const cookies = { sessionid: process.env.IG_SESSIONID ?? "" };
+
+const viewer = await getInstagramViewer({ cookies });
+console.log(`signed in as @${viewer.username}`);
+
+const page = await listInstagramPosts("natgeo", { cookies, detail: true });
+const post = await resolve(page.posts[0].url, { cookies });
+```
+
+`getInstagramViewer(options)` returns `{ id, username }` for the session. It
+makes one request and is the cheapest way to check that a session still works.
+
+Signed in, `listInstagramPosts` reads the account's grid the way the web app
+does, and `detail: true` adds no request because the signed-in grid already
+carries the media. `resolve` reads the post from the v1 media API.
+
+A session that is missing, signed out or expired rejects with a `BlockedError`.
+Its `statusCode` is `401`, or the redirect status when Instagram sends the
+request to the login page. Treat a session as a password: anyone who holds the
+`sessionid` can act as the account.

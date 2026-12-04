@@ -12,36 +12,53 @@ bun install --frozen-lockfile
 
 ## Checks
 
-Run `bun run check` before you commit. CI runs the same script on every pull
-request.
+The repository is a Bun workspace with two packages:
+
+- [`packages/core`](../packages/core) is the library,
+  `@totallynotdavid/downloader`. It has no runtime dependencies.
+- [`packages/cli`](../packages/cli) is the command line tool,
+  `@totallynotdavid/downloader-cli`. It is private and ships as binaries that
+  `bun build --compile` makes. It depends on the library through `workspace:*`
+  and imports its built `dist/`.
+
+Run `bun run check` at the root before you commit. CI runs the same script on
+every pull request. It lints the whole repository, then checks the library
+before the tool, because the tool's typecheck reads the library's build.
 
 ```sh
-bun run check      # lint, typecheck, test and build
-bun run fix        # safe Biome fixes, then format code, Markdown and YAML
-bun run test       # offline replay tests
-bun run build      # bundle to dist/
+bun run check      # lint, then typecheck, test and build each package
+bun run fix        # safe oxlint fixes, then oxfmt formats every file
+bun run test       # tests of both packages
 ```
+
+Inside a package, `bun run test` and `bun run build` run that package alone.
 
 ## Releases
 
-The [release workflow](workflows/release.yml) publishes to npm and creates the
-GitHub release when you push a `v*` tag. It runs on every pull request to
-`master` and on manual runs too. Those runs build, check and pack the package as
-a tag would, and skip only the publish and the GitHub release.
+The [release workflow](workflows/release.yml) releases one package when you push
+a tag. The tag prefix names the package. `downloader-v1.3.0` publishes
+`packages/core` to npm and creates its GitHub release. `downloader-cli-v0.1.0`
+creates a GitHub release for `packages/cli` with a binary for each target and a
+`SHA256SUMS` file. The workflow also runs on every pull request to `master` and
+on manual runs. Those runs check both packages, pack the library and compile the
+binaries as a tag would, and skip only the npm publish and the GitHub release.
 
-To release:
+To release a package:
 
-1. Set `version` in `package.json`.
-2. Write `.github/release-notes.md`. Its first line is
+1. Set `version` in its `package.json`.
+2. Write its `release-notes.md`. The first line is
    `<package name> <version> is out.`
 3. Open a pull request. The `release` workflow must pass. It fails if the notes
    do not match the version, if a check or the build fails, or if an environment
    the workflow names is missing.
-4. Merge, then tag the merge commit `v<version>` and push the tag. The tag must
-   equal `v<version>`.
+4. Merge, then tag the merge commit and push the tag. The tag is the package
+   name without its scope, then `-v<version>`.
 
-The workflow publishes with npm trusted publishing. It holds no npm token. To
-set it up for a fork:
+A binary bundles the library the workspace holds, so the tool can be released
+without a library release.
+
+The workflow publishes the library with npm trusted publishing. It holds no npm
+token. To set it up for a fork:
 
 1. Create an environment named `publishing` in the repository settings under
    Environments.
@@ -51,8 +68,8 @@ set it up for a fork:
 
 ## Code style
 
-Biome enforces formatting and lint for code and JSON. oxfmt formats Markdown and
-YAML. The rest is convention:
+oxlint enforces lint rules and oxfmt enforces formatting for every file. The
+rest is convention:
 
 - Internal functions and variables use `snake_case`. Types and error classes use
   `PascalCase`.
@@ -78,8 +95,9 @@ instagram: add account post listing
 
 ## Where to read next
 
-- [Documentation index](../docs/readme.md)
-- [Architecture](../docs/architecture.md)
-- [Writing an extractor](../docs/extractors.md)
-- [Tests and cassettes](../docs/testing.md)
-- [Live eval](../docs/eval.md)
+- [Library documentation index](../packages/core/docs/readme.md)
+- [Architecture](../packages/core/docs/architecture.md)
+- [Writing an extractor](../packages/core/docs/extractors.md)
+- [Tests and cassettes](../packages/core/docs/testing.md)
+- [Live eval](../packages/core/docs/eval.md)
+- [Command line tool](../packages/cli/readme.md)

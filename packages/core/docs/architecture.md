@@ -47,6 +47,12 @@ the Instagram extractor's shared media lookup for `detail: true`. It validates
 the username before the first request, returns pages of up to 12 posts, and uses
 the returned cursor for later pages.
 
+[`src/extractors/instagram-session.ts`](../src/extractors/instagram-session.ts)
+holds the signed-in path. It reads the request tokens and the viewer from the
+signed-in home page, builds the cookie and same-origin headers, and reads a post
+from the v1 media API. The listing and the post extractor switch to it when the
+options carry a `sessionid` cookie.
+
 ## Build boundary
 
 [`bunup.config.ts`](../bunup.config.ts) builds `src/index.ts` into
