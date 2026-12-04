@@ -101,6 +101,15 @@ describe("download", () => {
     expect(refreshed).toBe(false);
   });
 
+  test("a filename with a path stays inside the directory", async () => {
+    const result = await download(
+      { url: `${base}/fresh`, filename: "../../etc/x:y.bin", headers: {} },
+      dir,
+    );
+    expect(result.path).toBe(join(dir, "x_y.bin"));
+    expect(await readdir(dir)).toEqual(["x_y.bin"]);
+  });
+
   test("an interrupted write leaves no file behind", async () => {
     const job = {
       url: `${base}/fresh`,
