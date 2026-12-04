@@ -24,15 +24,13 @@ type Cassette = {
   status: number;
   status_text: string;
   headers: Record<string, string>;
-  set_cookies: string[];
   body_b64: string;
   recorded_at: string;
 };
 
 // The cassette stores the decoded body, so replaying content-encoding or
-// content-length would corrupt text() and json(). Headers.entries() folds
-// repeated Set-Cookie into one value, so cookies live in set_cookies instead
-// and replay re-appends each one.
+// content-length would corrupt text() and json(). Cassettes are committed, so
+// they keep no Set-Cookie.
 const VOLATILE_HEADERS = new Set([
   "content-encoding",
   "content-length",
@@ -48,29 +46,14 @@ function strip_headers(h: Record<string, string>): Record<string, string> {
   return out;
 }
 
-// Cassettes are committed, so recording drops Set-Cookie except for hosts whose
-// extractor reads it. Reddit's is an anonymous session cookie, not a credential.
-const COOKIE_HOSTS = ["reddit.com"];
-
-function keeps_cookies(url: string): boolean {
-  const host = new URL(url).hostname;
-  return COOKIE_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
-}
-
 function build_response(
   body: Buffer,
-  rec: Pick<
-    Cassette,
-    "status" | "status_text" | "headers" | "set_cookies" | "final_url"
-  >,
+  rec: Pick<Cassette, "status" | "status_text" | "headers" | "final_url">,
 ): Response {
-  const headers = new Headers(strip_headers(rec.headers));
-  for (const cookie of rec.set_cookies ?? [])
-    headers.append("set-cookie", cookie);
   const res = new Response(body, {
     status: rec.status,
     statusText: rec.status_text,
-    headers,
+    headers: strip_headers(rec.headers),
   });
   // Extractors read res.url to follow a short link's redirect.
   if (rec.final_url)
@@ -191,14 +174,10 @@ export function install_record(): () => void {
     });
     const buf = Buffer.from(await res.arrayBuffer());
     const headers = strip_headers(Object.fromEntries(res.headers.entries()));
-    const set_cookies = keeps_cookies(key.url)
-      ? res.headers.getSetCookie()
-      : [];
     const rec = {
       status: res.status,
       status_text: res.statusText,
       headers,
-      set_cookies,
       final_url: res.url,
     };
     write_cassette(key.path, {

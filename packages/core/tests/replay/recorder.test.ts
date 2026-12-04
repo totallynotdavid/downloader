@@ -21,14 +21,12 @@ const SCRIPT = `
   await fetch("https://www.reddit.com/", { method: "GET" });
 `;
 
-function recorded(dir: string, host: string) {
+function recorded(dir: string, host: string): string {
   const [file] = readdirSync(join(dir, host));
-  return JSON.parse(
-    gunzipSync(readFileSync(join(dir, host, file as string))).toString(),
-  );
+  return gunzipSync(readFileSync(join(dir, host, file as string))).toString();
 }
 
-test("recording drops Set-Cookie unless the extractor reads it", () => {
+test("recording drops Set-Cookie", () => {
   const dir = mkdtempSync(join(tmpdir(), "cassettes-"));
   try {
     const run = Bun.spawnSync(["bun", "-e", SCRIPT], {
@@ -36,13 +34,13 @@ test("recording drops Set-Cookie unless the extractor reads it", () => {
     });
     expect(run.exitCode).toBe(0);
 
-    const instagram = recorded(dir, "instagram.com");
-    expect(instagram.set_cookies).toEqual([]);
-    expect(JSON.stringify(instagram.headers)).not.toMatch(/cookie|secret/i);
-
-    const reddit = recorded(dir, "reddit.com");
-    expect(reddit.set_cookies).toHaveLength(2);
-    expect(Object.keys(reddit.headers)).not.toContain("set-cookie");
+    for (const host of ["instagram.com", "reddit.com"]) {
+      const cassette = recorded(dir, host);
+      expect(JSON.parse(cassette).headers["content-type"]).toBe(
+        "application/json",
+      );
+      expect(cassette).not.toMatch(/cookie|secret/i);
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
