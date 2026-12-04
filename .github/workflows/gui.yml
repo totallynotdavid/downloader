@@ -30,6 +30,8 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      - run: bun run --cwd packages/core build
+
       - run: bun run build
         working-directory: packages/gui
 
