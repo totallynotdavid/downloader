@@ -1,6 +1,7 @@
 import { BlockedError, NetworkError, ParseError } from "../errors.ts";
 import type { MediaItem, MediaResult, ResolveOptions } from "../types.ts";
 import { graphql, QUERIES, USER_AGENT } from "./instagram-graphql.ts";
+import { has_session, session_media_info } from "./instagram-session.ts";
 
 const SHORTCODE_REGEX =
   /^\/(?:[A-Za-z0-9._]+\/)?(?:p|reel|tv)\/([A-Za-z0-9_-]+)/;
@@ -68,11 +69,15 @@ export async function fetch_media_node(
   shortcode: string,
   options: ResolveOptions,
 ): Promise<MediaNode> {
-  const data = await graphql(
-    QUERIES.post,
-    { media_id: shortcode_to_media_id(shortcode) },
-    options,
-  );
+  const media_id = shortcode_to_media_id(shortcode);
+  if (has_session(options)) {
+    return (await session_media_info(
+      media_id,
+      shortcode,
+      options,
+    )) as MediaNode;
+  }
+  const data = await graphql(QUERIES.post, { media_id }, options);
   const media = data["xig_polaris_media"] as
     | { if_not_gated_logged_out?: MediaNode | null }
     | null

@@ -7,9 +7,6 @@ const DEFAULT_TIMEOUT = 10_000;
 type FetchOptions = {
   headers?: Record<string, string>;
   timeout?: number;
-};
-
-type PostOptions = FetchOptions & {
   // "manual" turns a redirect into a thrown NetworkError instead of following it.
   redirect?: "manual";
 };
@@ -85,6 +82,7 @@ export function http_get(
         "Accept-Language": "en-US,en;q=0.9",
         ...options.headers,
       },
+      ...(options.redirect ? { redirect: options.redirect } : {}),
     },
     options.timeout,
   );
@@ -93,7 +91,7 @@ export function http_get(
 export function http_post(
   url: string,
   body: string | URLSearchParams,
-  options: PostOptions = {},
+  options: FetchOptions = {},
 ): Promise<Response> {
   return send(
     url,

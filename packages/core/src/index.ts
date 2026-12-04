@@ -1,7 +1,9 @@
 export { resolve } from "./resolve.ts";
 export { listInstagramPosts } from "./extractors/instagram-posts.ts";
+export { getInstagramViewer } from "./extractors/instagram-session.ts";
 
 export type {
+  InstagramViewer,
   MediaResult,
   MediaItem,
   ResolveOptions,

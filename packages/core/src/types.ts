@@ -1,6 +1,14 @@
 export type ResolveOptions = {
   timeout?: number;
   headers?: Record<string, string>;
+  // Browser cookies for a signed-in session. Only Instagram reads them, and
+  // only when they include `sessionid`.
+  cookies?: Record<string, string>;
+};
+
+export type InstagramViewer = {
+  id: string;
+  username: string;
 };
 
 export type MediaItem = {

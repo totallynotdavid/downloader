@@ -15,13 +15,37 @@ export const QUERIES = {
     doc_id: "27389614800735091",
     name: "PolarisLoggedOutDesktopWWWProfilePostsTabContentQuery_connection",
   },
+  viewer_profile_posts: {
+    doc_id: "28657267337280871",
+    name: "PolarisProfilePostsQuery",
+  },
+  viewer_profile_posts_page: {
+    doc_id: "29149657734704011",
+    name: "PolarisProfilePostsTabContentQuery_connection",
+  },
 } as const;
+
+// The logged-in profile queries refuse a request without these flags.
+export const RELAY_PROVIDERS = {
+  __relay_internal__pv__PolarisProductTagIndicatorEnabledrelayprovider: false,
+  __relay_internal__pv__PolarisMultiCaptionCarouselEnabledrelayprovider: true,
+  __relay_internal__pv__PolarisShortDramaEnabledrelayprovider: true,
+  __relay_internal__pv__PolarisSEOIsCrawlerrelayprovider: false,
+  __relay_internal__pv__PolarisThreadsStyleCommentsEnabledrelayprovider: false,
+  __relay_internal__pv__PolarisReelsRecoDebugOverlayEnabledrelayprovider: false,
+};
+
+// What a signed-in call adds over the logged-out request.
+export type GraphqlAuth = {
+  body: Record<string, string>;
+  headers: Record<string, string>;
+};
 
 export const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36";
 
 const ENDPOINT = "https://www.instagram.com/api/graphql";
-const IG_APP_ID = "936619743392459";
+export const IG_APP_ID = "936619743392459";
 // Instagram accepts any value. Fixed values keep request bodies replayable.
 const LSD = "AVqbxe3J_YA";
 const CSRF_TOKEN = "Pl3a7Kd9sVqXwT2mRn5uYc8bHg1fEz0o";
@@ -54,6 +78,7 @@ export async function graphql(
   query: { doc_id: string; name: string },
   variables: Record<string, unknown>,
   options: ResolveOptions,
+  auth?: GraphqlAuth,
 ): Promise<Record<string, unknown>> {
   const body = new URLSearchParams({
     av: "0",
@@ -74,6 +99,7 @@ export async function graphql(
     server_timestamps: "true",
     variables: JSON.stringify(variables),
     doc_id: query.doc_id,
+    ...auth?.body,
   });
 
   let text: string;
@@ -92,6 +118,7 @@ export async function graphql(
         "X-FB-Friendly-Name": query.name,
         "X-FB-LSD": LSD,
         "X-IG-App-ID": IG_APP_ID,
+        ...auth?.headers,
         ...options.headers,
       },
     });
