@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Readable } from "node:stream";
 import * as core from "@totallynotdavid/downloader";
 
 const server = Bun.serve({
@@ -142,5 +143,63 @@ describe("downloader @user", () => {
     expect(code).toBe(1);
     expect(envelope.error.code).toBe("blocked");
     expect(envelope.error.hint).toContain("downloader login");
+  });
+});
+
+const url = (shortcode: string) => `https://www.instagram.com/p/${shortcode}/`;
+
+// Replaces stdin for one run, the way a shell pipe would.
+async function run_piped(input: string, ...args: string[]) {
+  const stdin = Object.getOwnPropertyDescriptor(process, "stdin");
+  Object.defineProperty(process, "stdin", {
+    value: Readable.from([input]),
+    configurable: true,
+  });
+  try {
+    return await run(...args);
+  } finally {
+    if (stdin) Object.defineProperty(process, "stdin", stdin);
+  }
+}
+
+describe("downloader <url>...", () => {
+  test("several URLs download past a failed one", async () => {
+    const { code, envelope } = await run(
+      url("a"),
+      url("b"),
+      url("c"),
+      "-o",
+      out,
+    );
+    expect(code).toBe(1);
+    expect((await readdir(out)).toSorted()).toEqual(["a.jpg", "c.jpg"]);
+    expect(envelope.data).toHaveLength(2);
+    expect(envelope.meta.failed).toEqual([
+      { url: url("b"), code: "parse", message: "[instagram] no media in b" },
+    ]);
+  });
+
+  test("- reads URLs from stdin and skips blank and # lines", async () => {
+    const { code, envelope } = await run_piped(
+      `${url("a")}\n\n# later\n  ${url("c")}  \n`,
+      "-",
+      "-o",
+      out,
+    );
+    expect(code).toBe(0);
+    expect(events).toEqual(["resolve a", "resolve c"]);
+    expect(envelope.data).toHaveLength(2);
+  });
+
+  test("- with nothing on stdin is a usage error", async () => {
+    const { code, envelope } = await run_piped("\n", "-");
+    expect(code).toBe(2);
+    expect(envelope.error.code).toBe("usage");
+  });
+
+  test("one URL that fails keeps its error envelope", async () => {
+    const { code, envelope } = await run(url("b"), "-o", out);
+    expect(code).toBe(1);
+    expect(envelope.error.code).toBe("parse");
   });
 });
