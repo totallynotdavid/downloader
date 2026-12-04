@@ -49,13 +49,23 @@ async function fetch_fresh(job: DownloadJob): Promise<Response> {
   }
 }
 
+// The filename comes from the site's data, so it is reduced to one path
+// segment made of characters every filesystem accepts.
+export function safe_filename(name: string): string {
+  const base = name.split(/[\\/]/).pop() ?? "";
+  // oxlint-disable-next-line no-control-regex
+  const clean = base.replace(/[<>:"|?*\x00-\x1f]/g, "_").replace(/^\.+/, "");
+  if (!clean) throw new Error(`Unusable filename "${name}"`);
+  return clean;
+}
+
 // Writes to a .part file and renames it when complete, so an interrupted run
 // never leaves a file that a later run would skip as already downloaded.
 export async function download(
   job: DownloadJob,
   dir: string,
 ): Promise<DownloadResult> {
-  const path = join(dir, job.filename);
+  const path = join(dir, safe_filename(job.filename));
   if (await exists(path)) return { path, bytes: 0, skipped: true };
 
   await mkdir(dir, { recursive: true });
