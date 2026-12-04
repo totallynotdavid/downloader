@@ -15,8 +15,8 @@ import {
   whoami_spec,
 } from "./commands/auth.ts";
 import { get_spec, run_get } from "./commands/get.ts";
-import { gui_spec, run_gui } from "./commands/gui.ts";
 import { posts_spec, run_posts } from "./commands/posts.ts";
+import { run_serve, serve_spec } from "./commands/serve.ts";
 import { describe } from "./errors.ts";
 import {
   color,
@@ -38,7 +38,7 @@ const NAMED: Record<string, Command> = {
   login: { spec: login_spec, run: run_login },
   logout: { spec: logout_spec, run: run_logout },
   whoami: { spec: whoami_spec, run: run_whoami },
-  gui: { spec: gui_spec, run: run_gui },
+  serve: { spec: serve_spec, run: run_serve },
 };
 const GET: Command = { spec: get_spec, run: run_get };
 const POSTS: Command = { spec: posts_spec, run: run_posts };
@@ -52,14 +52,13 @@ const ROOT: CommandSpec = {
     "downloader https://www.instagram.com/p/Df147tCiAyB/",
     "downloader @natgeo",
     "downloader login",
-    "downloader gui",
   ],
 };
 
 // Flags that take the next argument as their value, so the search for the
 // target skips that value.
 const VALUE_FLAGS = new Set(
-  [get_spec, posts_spec, login_spec, gui_spec]
+  [get_spec, posts_spec, login_spec]
     .flatMap((spec) => spec.flags)
     .filter((flag) => flag.type === "string")
     .flatMap((flag) => [
@@ -99,7 +98,6 @@ function root_help(): string {
     login_spec,
     logout_spec,
     whoami_spec,
-    gui_spec,
   ]);
 }
 

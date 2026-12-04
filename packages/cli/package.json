@@ -31,15 +31,14 @@
   ],
   "type": "module",
   "scripts": {
-    "build": "bun run --cwd ../gui build && rm -rf dist && bun build src/index.ts --target node --minify --banner '#!/usr/bin/env node' --outfile dist/downloader.js",
+    "build": "rm -rf dist && bun build src/index.ts --target node --minify --banner '#!/usr/bin/env node' --outfile dist/downloader.js",
     "check": "bun run typecheck && bun run test && bun run build && node dist/downloader.js --version",
-    "test": "bun run --cwd ../gui build && bun test tests",
+    "test": "bun test tests",
     "typecheck": "bun x tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@inquirer/prompts": "^8.8.1",
     "@totallynotdavid/downloader": "workspace:*",
-    "@totallynotdavid/downloader-gui": "workspace:*",
     "@totallynotdavid/downloader-shared": "workspace:*",
     "yocto-spinner": "^1.2.2"
   },

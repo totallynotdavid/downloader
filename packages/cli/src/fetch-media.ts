@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import { type MediaResult, resolve } from "@totallynotdavid/downloader";
 import {
   type Cookies,
+  type DownloadResult,
   download,
   history_key,
   remember,
@@ -16,6 +17,15 @@ export type Saved = {
   files: Array<{ path: string; bytes: number; skipped: boolean }>;
 };
 
+// Follows one file's download: the terminal draws a spinner, serve sends
+// events.
+export type FileWatch = {
+  progress(received: number, total: number | undefined): void;
+  done(result: DownloadResult): void;
+};
+
+export type Watch = (filename: string) => FileWatch;
+
 export async function resolve_url(
   url: string,
   cookies?: Cookies,
@@ -27,17 +37,17 @@ export async function resolve_url(
   return { media: value, cookies: used };
 }
 
-// Downloads every file of one resolved post into dir, one at a time, with a
-// progress line per file.
+// Downloads every file of one resolved post into dir, one at a time.
 export async function save_media(
   url: string,
   media: MediaResult,
   dir: string,
   cookies?: Cookies,
+  watch: Watch = terminal_watch,
 ): Promise<Saved> {
   const files: Saved["files"] = [];
   for (const item of media.urls) {
-    const spinner = spin(`Downloading ${item.filename}`);
+    const file = watch(item.filename);
     const result = await download(
       {
         url: item.url,
@@ -51,21 +61,11 @@ export async function save_media(
           if (!match) throw new Error(`${item.filename} is gone from ${url}`);
           return match.url;
         },
-        on_progress: (received, total) => {
-          const size = total
-            ? `${format_bytes(received)} / ${format_bytes(total)}`
-            : format_bytes(received);
-          spinner.text(`Downloading ${item.filename} ${color.dim(size)}`);
-        },
+        on_progress: file.progress,
       },
       dir,
     );
-    spinner.stop();
-    log(
-      result.skipped
-        ? `${color.dim("–")} ${item.filename} ${color.dim("exists, skipped")}`
-        : `${color.green("✔")} ${item.filename} ${color.dim(format_bytes(result.bytes))}`,
-    );
+    file.done(result);
     files.push(result);
   }
   await remember(
@@ -75,10 +75,30 @@ export async function save_media(
   return { url, files };
 }
 
+function terminal_watch(filename: string): FileWatch {
+  const spinner = spin(`Downloading ${filename}`);
+  return {
+    progress: (received, total) => {
+      const size = total
+        ? `${format_bytes(received)} / ${format_bytes(total)}`
+        : format_bytes(received);
+      spinner.text(`Downloading ${filename} ${color.dim(size)}`);
+    },
+    done: (result) => {
+      spinner.stop();
+      log(
+        result.skipped
+          ? `${color.dim("–")} ${filename} ${color.dim("exists, skipped")}`
+          : `${color.green("✔")} ${filename} ${color.dim(format_bytes(result.bytes))}`,
+      );
+    },
+  };
+}
+
 // A post the history holds with every file still in dir is done and needs no
 // request. Files saved to another directory do not count: -o asks for a copy
 // there.
-export async function already_saved(
+export async function saved_in(
   url: string,
   dir: string,
   history: Map<string, Remembered>,
@@ -92,6 +112,17 @@ export async function already_saved(
       skipped: true,
     })),
   );
-  log(`${color.dim("–")} ${url} ${color.dim("already saved, skipped")}`);
   return { url, files };
+}
+
+export async function already_saved(
+  url: string,
+  dir: string,
+  history: Map<string, Remembered>,
+): Promise<Saved | undefined> {
+  const kept = await saved_in(url, dir, history);
+  if (kept) {
+    log(`${color.dim("–")} ${url} ${color.dim("already saved, skipped")}`);
+  }
+  return kept;
 }

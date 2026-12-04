@@ -101,22 +101,6 @@ can act as the account.
 `downloader whoami` prints the account of the saved session. `downloader logout`
 deletes it.
 
-## Use the window
-
-```sh
-downloader gui -o ~/Downloads
-```
-
-The command opens a window where you paste a post link, `@user` or a Facebook
-page URL, tick posts and download them, with progress for each file. It also
-lists the history, opens a saved file in the file manager, changes the folder,
-and logs in with a pasted cookie into the same session `downloader login` saves.
-
-The window is an app window of Edge, Chrome or Chromium, served from `127.0.0.1`
-on a random port. Without one of those browsers the default browser opens the
-page. The command prints the address, and `--no-open` prints it without opening
-anything. It exits 10 seconds after the window closes.
-
 ## Output
 
 Progress, prompts and errors go to stderr. Data goes to stdout: the post list of

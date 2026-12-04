@@ -135,7 +135,7 @@ async function ask_cookies(file: string | undefined): Promise<Cookies> {
 
 // A refusal here means the cookies are bad, not that the network is blocked,
 // so it gets its own message instead of the generic block hint.
-async function check_session(
+export async function check_session(
   cookies: Cookies,
   refused: string,
 ): Promise<InstagramViewer> {

@@ -20,7 +20,6 @@
       "devDependencies": {
         "@inquirer/prompts": "^8.8.1",
         "@totallynotdavid/downloader": "workspace:*",
-        "@totallynotdavid/downloader-gui": "workspace:*",
         "@totallynotdavid/downloader-shared": "workspace:*",
         "yocto-spinner": "^1.2.2",
       },
@@ -28,14 +27,6 @@
     "packages/core": {
       "name": "@totallynotdavid/downloader",
       "version": "1.3.0",
-    },
-    "packages/gui": {
-      "name": "@totallynotdavid/downloader-gui",
-      "version": "0.0.0",
-      "dependencies": {
-        "@totallynotdavid/downloader": "workspace:*",
-        "@totallynotdavid/downloader-shared": "workspace:*",
-      },
     },
     "packages/shared": {
       "name": "@totallynotdavid/downloader-shared",
@@ -199,8 +190,6 @@
     "@totallynotdavid/downloader": ["@totallynotdavid/downloader@workspace:packages/core"],
 
     "@totallynotdavid/downloader-cli": ["@totallynotdavid/downloader-cli@workspace:packages/cli"],
-
-    "@totallynotdavid/downloader-gui": ["@totallynotdavid/downloader-gui@workspace:packages/gui"],
 
     "@totallynotdavid/downloader-shared": ["@totallynotdavid/downloader-shared@workspace:packages/shared"],
 
