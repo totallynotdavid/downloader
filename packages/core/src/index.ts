@@ -1,4 +1,5 @@
 export { resolve } from "./resolve.ts";
+export { listFacebookPosts } from "./extractors/facebook-posts.ts";
 export { listInstagramPosts } from "./extractors/instagram-posts.ts";
 export { getInstagramViewer } from "./extractors/instagram-session.ts";
 

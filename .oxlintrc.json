@@ -1,5 +1,8 @@
 {
   "plugins": ["typescript", "unicorn", "oxc", "import", "node", "promise"],
   "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "no-underscore-dangle": ["error", { "allow": ["__typename"] }]
+  },
   "ignorePatterns": ["**/dist/**", "**/coverage/**"]
 }
