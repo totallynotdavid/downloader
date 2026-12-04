@@ -1,11 +1,15 @@
 import type { Post } from "@totallynotdavid/downloader";
+import type { Saved } from "@totallynotdavid/downloader-shared";
 
 export type Item = { url: string; filename: string; type: string };
+
+// A listed post, marked when the history holds it with its files on disk.
+export type Tile = Post & { saved: boolean };
 
 // What a pasted target turned into: one post's files, or an account's posts.
 export type Target =
   | { kind: "post"; url: string; items: Item[] }
-  | { kind: "account"; name: string; posts: Post[]; more: boolean };
+  | { kind: "account"; name: string; posts: Tile[]; more: boolean };
 
 export type Progress = {
   url: string;
@@ -17,6 +21,7 @@ export type Progress = {
 export type Finished = {
   url: string;
   files: number;
+  skipped?: boolean;
   error?: string;
 };
 
@@ -24,10 +29,12 @@ export type DownloaderRPC = {
   bun: {
     requests: {
       open: { params: { target: string }; response: Target };
-      more: { params: {}; response: { posts: Post[]; more: boolean } };
+      more: { params: {}; response: { posts: Tile[]; more: boolean } };
       download: { params: { urls: string[] }; response: void };
       choose_folder: { params: {}; response: string };
       folder: { params: {}; response: string };
+      history: { params: {}; response: Saved[] };
+      reveal: { params: { path: string }; response: void };
     };
     messages: {};
   };

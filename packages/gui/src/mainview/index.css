@@ -58,3 +58,28 @@ body {
 #queue li.error {
   color: #dc2626;
 }
+#grid b {
+  display: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: white;
+  background: #16a34a;
+}
+#grid label.saved b {
+  display: block;
+}
+#grid label.saved img {
+  opacity: 0.5;
+}
+#history {
+  max-height: 240px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+#history button {
+  margin-left: 4px;
+}

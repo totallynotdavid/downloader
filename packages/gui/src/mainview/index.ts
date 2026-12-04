@@ -1,6 +1,6 @@
 import { Electroview } from "electrobun/view";
-import type { Post } from "@totallynotdavid/downloader";
-import type { DownloaderRPC, Target } from "../shared/rpc.ts";
+import type { Saved } from "@totallynotdavid/downloader-shared";
+import type { DownloaderRPC, Target, Tile } from "../shared/rpc.ts";
 
 const rpc = Electroview.defineRPC<DownloaderRPC>({
   maxRequestTime: 120_000,
@@ -11,12 +11,16 @@ const rpc = Electroview.defineRPC<DownloaderRPC>({
         const size = total ? `${mb(received)} / ${mb(total)}` : mb(received);
         row(url).textContent = `${filename} ${size}`;
       },
-      finished: ({ url, files, error }) => {
+      finished: ({ url, files, skipped, error }) => {
         const li = row(url);
         li.className = error ? "error" : "";
+        const n = `${files} file${files === 1 ? "" : "s"}`;
         li.textContent = error
           ? `${url}: ${error}`
-          : `${url}: ${files} file${files === 1 ? "" : "s"} saved`;
+          : skipped
+            ? `${url}: already saved (${n})`
+            : `${url}: ${n} saved`;
+        if (!error) mark_saved(url);
       },
     },
   },
@@ -30,6 +34,7 @@ const grid = $("grid");
 const status = $("status");
 const more = $<HTMLButtonElement>("more");
 const get = $<HTMLButtonElement>("get");
+const history = $("history");
 const rows = new Map<string, HTMLLIElement>();
 
 const mb = (n: number) => `${(n / 1048576).toFixed(1)} MB`;
@@ -45,8 +50,17 @@ function row(url: string): HTMLLIElement {
   return li;
 }
 
-function tile(post: Post) {
+function mark_saved(url: string) {
+  for (const box of grid.querySelectorAll<HTMLInputElement>("input")) {
+    if (box.value !== url) continue;
+    box.checked = false;
+    box.parentElement!.classList.add("saved");
+  }
+}
+
+function tile(post: Tile) {
   const label = document.createElement("label");
+  if (post.saved) label.classList.add("saved");
   const box = document.createElement("input");
   box.type = "checkbox";
   box.value = post.url;
@@ -56,7 +70,9 @@ function tile(post: Post) {
   img.referrerPolicy = "no-referrer";
   const kind = document.createElement("span");
   kind.textContent = post.type;
-  label.append(box, img, kind);
+  const badge = document.createElement("b");
+  badge.textContent = "Saved";
+  label.append(box, img, kind, badge);
   grid.append(label);
 }
 
@@ -74,6 +90,22 @@ function show(target: Target) {
   target.posts.forEach(tile);
   more.hidden = !target.more;
   get.hidden = false;
+}
+
+function entry(saved: Saved): HTMLLIElement {
+  const li = document.createElement("li");
+  const when = new Date(saved.at).toLocaleString();
+  const n = saved.files.length;
+  li.textContent = `${when} · ${saved.url} · ${n} file${n === 1 ? "" : "s"}`;
+  const first = saved.files[0];
+  if (first) {
+    const reveal = document.createElement("button");
+    reveal.type = "button";
+    reveal.textContent = "Show";
+    reveal.addEventListener("click", () => request.reveal({ path: first }));
+    li.append(reveal);
+  }
+  return li;
 }
 
 $("open").addEventListener("submit", async (e) => {
@@ -107,4 +139,16 @@ get.addEventListener("click", () => {
 $("choose").addEventListener("click", async () => {
   $("folder").textContent = await request.choose_folder({});
 });
+
+$("show-history").addEventListener("click", async () => {
+  if (!history.hidden) {
+    history.hidden = true;
+    return;
+  }
+  const saved = await request.history({});
+  history.replaceChildren(...saved.map(entry));
+  if (!saved.length) history.textContent = "Nothing downloaded yet.";
+  history.hidden = false;
+});
+
 $("folder").textContent = await request.folder({});

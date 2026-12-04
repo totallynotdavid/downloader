@@ -1,18 +1,33 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { resolve } from "@totallynotdavid/downloader";
+import { type Post, resolve } from "@totallynotdavid/downloader";
+import {
+  account,
+  download,
+  history_key,
+  Pager,
+  read_history,
+  remember,
+  saved_posts,
+} from "@totallynotdavid/downloader-shared";
 import { BrowserView, BrowserWindow, Utils } from "electrobun/main";
-import { account, download, Pager } from "@totallynotdavid/downloader-shared";
-import type { DownloaderRPC, Target } from "../shared/rpc.ts";
+import type { DownloaderRPC, Target, Tile } from "../shared/rpc.ts";
+
+const HISTORY_SHOWN = 100;
 
 let folder = join(homedir(), "Downloads");
 let pager: Pager | undefined;
+
+async function tiles(posts: Post[]): Promise<Tile[]> {
+  const saved = await saved_posts();
+  return posts.map((p) => ({ ...p, saved: saved.has(history_key(p.url)) }));
+}
 
 async function open(target: string): Promise<Target> {
   const acct = account(target);
   if (acct) {
     pager = new Pager(acct);
-    const posts = await pager.more();
+    const posts = await tiles(await pager.more());
     return { kind: "account", name: acct.name, posts, more: !pager.done };
   }
   const media = await resolve(target);
@@ -28,13 +43,21 @@ async function open(target: string): Promise<Target> {
 }
 
 // Downloads posts one at a time, the way the CLI does, so listing and
-// downloading stay clear of Instagram's rate limit.
+// downloading stay clear of Instagram's rate limit. A post the history holds
+// with its files on disk is skipped before any request.
 async function save(urls: string[]) {
+  const saved = await saved_posts();
   for (const url of urls) {
+    const done = saved.get(history_key(url));
+    if (done) {
+      rpc.send.finished({ url, files: done.files.length, skipped: true });
+      continue;
+    }
     try {
       const media = await resolve(url);
+      const paths: string[] = [];
       for (const item of media.urls) {
-        await download(
+        const result = await download(
           {
             url: item.url,
             filename: item.filename,
@@ -49,8 +72,10 @@ async function save(urls: string[]) {
           },
           folder,
         );
+        paths.push(result.path);
       }
-      rpc.send.finished({ url, files: media.urls.length });
+      await remember(url, paths);
+      rpc.send.finished({ url, files: paths.length });
     } catch (e) {
       rpc.send.finished({
         url,
@@ -68,7 +93,7 @@ const rpc = BrowserView.defineRPC<DownloaderRPC>({
       open: ({ target }) => open(target),
       more: async () => {
         if (!pager) return { posts: [], more: false };
-        const posts = await pager.more();
+        const posts = await tiles(await pager.more());
         return { posts, more: !pager.done };
       },
       download: ({ urls }) => {
@@ -85,6 +110,10 @@ const rpc = BrowserView.defineRPC<DownloaderRPC>({
         return folder;
       },
       folder: () => folder,
+      history: async () => (await read_history()).slice(0, HISTORY_SHOWN),
+      reveal: ({ path }) => {
+        Utils.showItemInFolder(path);
+      },
     },
     messages: {},
   },
