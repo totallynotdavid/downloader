@@ -572,11 +572,10 @@ describe("imgur", () => {
         "result": {
           "headers": {},
           "meta": {
-            "author": "Unknown",
-            "likes": 0,
+            "author": "chazzsandiego",
             "platform": "imgur",
+            "timestamp": 1720312896,
             "title": "Imgur Media",
-            "views": 0,
           },
           "urls": [
             {
@@ -599,11 +598,13 @@ describe("imgur", () => {
         "result": {
           "headers": {},
           "meta": {
-            "author": "Unknown",
-            "likes": 0,
+            "author": "chazzsandiego",
+            "comments": 69,
+            "likes": 744,
             "platform": "imgur",
+            "timestamp": 1720312896,
             "title": "!",
-            "views": 41314,
+            "views": 41340,
           },
           "urls": [
             {
@@ -626,11 +627,13 @@ describe("imgur", () => {
         "result": {
           "headers": {},
           "meta": {
-            "author": "Unknown",
-            "likes": 0,
+            "author": "redghost999",
+            "comments": 37,
+            "likes": 1176,
             "platform": "imgur",
+            "timestamp": 1720316693,
             "title": "The mouth movements…",
-            "views": 47056,
+            "views": 47106,
           },
           "urls": [
             {
@@ -653,22 +656,24 @@ describe("imgur", () => {
         "result": {
           "headers": {},
           "meta": {
-            "author": "Unknown",
-            "likes": 0,
+            "author": "SaCMaps",
+            "comments": 0,
+            "likes": 12,
             "platform": "imgur",
+            "timestamp": 1744117394,
             "title": "The Art Gallery (ready to heist) - Free DnD / TTRPG maps",
-            "views": 8292,
+            "views": 8293,
           },
           "urls": [
             {
-              "filename": "imgur-8uaFtPB.jpeg",
+              "filename": "imgur-8uaFtPB.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/8uaFtPB.jpeg",
+              "url": "https://i.imgur.com/8uaFtPB.jpg",
             },
             {
-              "filename": "imgur-OYCfrIG.jpeg",
+              "filename": "imgur-OYCfrIG.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/OYCfrIG.jpeg",
+              "url": "https://i.imgur.com/OYCfrIG.jpg",
             },
             {
               "filename": "imgur-36LpJKy.mp4",
@@ -676,79 +681,79 @@ describe("imgur", () => {
               "url": "https://i.imgur.com/36LpJKy.mp4",
             },
             {
-              "filename": "imgur-XYxqnOe.jpeg",
+              "filename": "imgur-XYxqnOe.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/XYxqnOe.jpeg",
+              "url": "https://i.imgur.com/XYxqnOe.jpg",
             },
             {
-              "filename": "imgur-n9YrRQo.jpeg",
+              "filename": "imgur-n9YrRQo.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/n9YrRQo.jpeg",
+              "url": "https://i.imgur.com/n9YrRQo.jpg",
             },
             {
-              "filename": "imgur-zkJezdc.jpeg",
+              "filename": "imgur-zkJezdc.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/zkJezdc.jpeg",
+              "url": "https://i.imgur.com/zkJezdc.jpg",
             },
             {
-              "filename": "imgur-YuKNe04.jpeg",
+              "filename": "imgur-YuKNe04.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/YuKNe04.jpeg",
+              "url": "https://i.imgur.com/YuKNe04.jpg",
             },
             {
-              "filename": "imgur-Y5MRgeq.jpeg",
+              "filename": "imgur-Y5MRgeq.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/Y5MRgeq.jpeg",
+              "url": "https://i.imgur.com/Y5MRgeq.jpg",
             },
             {
-              "filename": "imgur-AbSdcNi.jpeg",
+              "filename": "imgur-AbSdcNi.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/AbSdcNi.jpeg",
+              "url": "https://i.imgur.com/AbSdcNi.jpg",
             },
             {
-              "filename": "imgur-619pvcy.jpeg",
+              "filename": "imgur-619pvcy.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/619pvcy.jpeg",
+              "url": "https://i.imgur.com/619pvcy.jpg",
             },
             {
-              "filename": "imgur-SVlQf7y.jpeg",
+              "filename": "imgur-SVlQf7y.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/SVlQf7y.jpeg",
+              "url": "https://i.imgur.com/SVlQf7y.jpg",
             },
             {
-              "filename": "imgur-Ji4vSWl.jpeg",
+              "filename": "imgur-Ji4vSWl.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/Ji4vSWl.jpeg",
+              "url": "https://i.imgur.com/Ji4vSWl.jpg",
             },
             {
-              "filename": "imgur-NCyC1se.jpeg",
+              "filename": "imgur-NCyC1se.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/NCyC1se.jpeg",
+              "url": "https://i.imgur.com/NCyC1se.jpg",
             },
             {
-              "filename": "imgur-J4daS8B.jpeg",
+              "filename": "imgur-J4daS8B.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/J4daS8B.jpeg",
+              "url": "https://i.imgur.com/J4daS8B.jpg",
             },
             {
-              "filename": "imgur-ispYqGr.jpeg",
+              "filename": "imgur-ispYqGr.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/ispYqGr.jpeg",
+              "url": "https://i.imgur.com/ispYqGr.jpg",
             },
             {
-              "filename": "imgur-KajhHsY.jpeg",
+              "filename": "imgur-KajhHsY.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/KajhHsY.jpeg",
+              "url": "https://i.imgur.com/KajhHsY.jpg",
             },
             {
-              "filename": "imgur-QnWjveY.jpeg",
+              "filename": "imgur-QnWjveY.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/QnWjveY.jpeg",
+              "url": "https://i.imgur.com/QnWjveY.jpg",
             },
             {
-              "filename": "imgur-7LDDUoj.jpeg",
+              "filename": "imgur-7LDDUoj.jpg",
               "type": "image",
-              "url": "https://i.imgur.com/7LDDUoj.jpeg",
+              "url": "https://i.imgur.com/7LDDUoj.jpg",
             },
           ],
         },
