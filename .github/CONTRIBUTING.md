@@ -38,10 +38,12 @@ Inside a package, `bun run test` and `bun run build` run that package alone.
 The [release workflow](workflows/release.yml) releases one package when you push
 a tag. The tag prefix names the package. `downloader-v1.3.0` publishes
 `packages/core` to npm and creates its GitHub release. `downloader-cli-v0.1.0`
-creates a GitHub release for `packages/cli` with a binary for each target and a
-`SHA256SUMS` file. The workflow also runs on every pull request to `master` and
-on manual runs. Those runs check both packages, pack the library and compile the
-binaries as a tag would, and skip only the npm publish and the GitHub release.
+creates a GitHub release for `packages/cli` with a compressed binary for each
+target and a `SHA256SUMS` file. [`install.sh`](../packages/cli/install.sh)
+installs from those releases. The workflow also runs on every pull request to
+`master` and on manual runs. Those runs check both packages, pack the library
+and compile the binaries as a tag would, and skip only the npm publish and the
+GitHub release.
 
 To release a package:
 

@@ -33,6 +33,10 @@ Without a terminal, or with `--json`, choose the posts with a flag:
 The command fails with a usage error when none of them is given and no picker
 can open.
 
+A post that fails to resolve or download is reported, and the rest still
+download; the command then exits 1. A block, a rate limit or a refused session
+stops the run, since every later post would fail the same way.
+
 ## Log in to Instagram
 
 ```sh
@@ -52,8 +56,9 @@ extension. Piped input is the `sessionid` value.
 
 Requests go out without the session first. The saved session is used only when
 Instagram refuses an anonymous request, which happens on blocked networks and
-for private accounts. Treat the session as a password: anyone who holds it can
-act as the account.
+for private accounts. When Instagram refuses the saved session as well, the
+command fails with `session_refused`; run `downloader login` again. Treat the
+session as a password: anyone who holds it can act as the account.
 
 `downloader whoami` prints the account of the saved session. `downloader logout`
 deletes it.
@@ -69,18 +74,21 @@ turns prompts off:
 { "ok": false, "error": { "code": "not_logged_in", "message": "No Instagram session is saved", "hint": "Run downloader login." } }
 ```
 
+For `@user`, `meta.failed` lists each post that failed with its `url`, `code`
+and `message`.
+
 `NO_COLOR` turns colors off. `--debug`, or `DOWNLOADER_DEBUG=1`, prints debug
 lines. A prompt opens only when stdin and stderr are terminals and `CI` is
 unset.
 
 ## Exit codes
 
-| Code  | Meaning                                                        |
-| ----- | -------------------------------------------------------------- |
-| `0`   | Success.                                                       |
-| `1`   | The request failed: network, block, missing post, parse error. |
-| `2`   | Usage error or unsupported URL.                                |
-| `130` | The prompt was cancelled.                                      |
+| Code  | Meaning                                                      |
+| ----- | ------------------------------------------------------------ |
+| `0`   | Success.                                                     |
+| `1`   | A request failed: network, block, missing post, parse error. |
+| `2`   | Usage error or unsupported URL.                              |
+| `130` | The prompt was cancelled.                                    |
 
 ## Config directory
 

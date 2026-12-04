@@ -8,20 +8,21 @@ anonymous access.
 
 ## Install
 
-Each
-[`downloader-cli` release](https://github.com/totallynotdavid/downloader/releases)
-attaches a standalone binary for Linux and macOS on x64 and arm64, and for
-Windows on x64, with a `SHA256SUMS` file. The binary needs no Node or Bun. On
-Linux x64:
+On Linux or macOS:
 
 ```sh
-curl -fLo downloader https://github.com/totallynotdavid/downloader/releases/download/downloader-cli-v0.1.0/downloader-linux-x64
-chmod +x downloader
-sudo mv downloader /usr/local/bin/
+curl -fsSL https://raw.githubusercontent.com/totallynotdavid/downloader/master/packages/cli/install.sh | sh
 ```
 
-Other systems take `downloader-linux-arm64`, `downloader-darwin-x64`,
-`downloader-darwin-arm64` or `downloader-windows-x64.exe`.
+The script downloads the newest binary for your system, checks it against
+`SHA256SUMS` and installs it to `~/.local/bin`. `DOWNLOADER_BIN_DIR` picks
+another directory and `DOWNLOADER_VERSION` another release.
+
+The binary needs no Node or Bun. Each
+[`downloader-cli` release](https://github.com/totallynotdavid/downloader/releases)
+attaches it as `downloader-<os>-<arch>.tar.gz` for Linux and macOS on x64 and
+arm64, and as `downloader-windows-x64.zip`. The binary is about 100 MB unpacked,
+because it carries the Bun runtime.
 
 ## Download a post
 
