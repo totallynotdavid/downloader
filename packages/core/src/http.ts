@@ -59,11 +59,14 @@ async function send(
     }
 
     const body = await res.arrayBuffer();
-    return new Response(body.byteLength > 0 ? body : null, {
+    const copy = new Response(body.byteLength > 0 ? body : null, {
       status: res.status,
       statusText: res.statusText,
       headers: res.headers,
     });
+    // A built Response has an empty url; callers read where a redirect landed.
+    Object.defineProperty(copy, "url", { value: res.url });
+    return copy;
   } catch (e: unknown) {
     if (e instanceof Error && e.name === "AbortError") {
       throw new NetworkError(`${host(url)} did not answer in time`, 408);

@@ -156,12 +156,33 @@ function meta(item: Item): MediaResult["meta"] {
   return result;
 }
 
+const POST_ID = /\/(?:video|photo)\/(\d+)/;
+
+// A share link (vm.tiktok.com, /t/) redirects to the post, or to the home
+// page once it has expired.
+async function post_id(url: string, options: ResolveOptions): Promise<string> {
+  const direct = url.match(POST_ID)?.[1];
+  if (direct) return direct;
+  const res = await http_get(url, {
+    ...options,
+    headers: { "User-Agent": USER_AGENT, ...options.headers },
+  });
+  await res.body?.cancel();
+  const id = res.url.match(POST_ID)?.[1];
+  if (!id) {
+    throw new NetworkError(
+      "The TikTok link leads to no post. It may have expired.",
+      404,
+    );
+  }
+  return id;
+}
+
 export default async function resolve(
   url: string,
   options: ResolveOptions,
 ): Promise<MediaResult> {
-  const id = url.match(/\/(?:video|photo)\/(\d+)/)?.[1];
-  if (!id) throw new ParseError("No post ID in the URL", "tiktok");
+  const id = await post_id(url, options);
 
   // The video path serves photo posts too.
   const page = `https://www.tiktok.com/@i/video/${id}`;

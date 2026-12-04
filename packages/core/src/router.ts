@@ -16,6 +16,8 @@ type ExtractorFn = (
 const EXTRACTORS = new Map<string, ExtractorFn>([
   ["instagram.com", instagram],
   ["tiktok.com", tiktok],
+  ["vm.tiktok.com", tiktok],
+  ["vt.tiktok.com", tiktok],
   ["facebook.com", facebook],
   ["fb.com", facebook],
   ["twitter.com", twitter],
