@@ -28,7 +28,9 @@ describe("cli", () => {
     const r = await run();
     expect(r.code).toBe(2);
     expect(r.stdout).toBe("");
-    expect(r.stderr).toContain("downloader <url | @user> [options]");
+    expect(r.stderr).toContain(
+      "downloader <url | @user | profile URL> [options]",
+    );
   });
 
   test("--help exits 0", async () => {

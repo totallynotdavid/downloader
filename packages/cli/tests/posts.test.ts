@@ -32,6 +32,10 @@ mock.module("@totallynotdavid/downloader", () => ({
     events.push(`page ${options.cursor ?? "first"}`);
     return listing(options);
   },
+  listFacebookPosts: (account: string, options: core.ListPostsOptions) => {
+    events.push(`facebook ${account} ${options.cursor ?? "first"}`);
+    return listing(options);
+  },
   resolve: async (url: string): Promise<core.MediaResult> => {
     const shortcode = url.split("/").at(-2);
     events.push(`resolve ${shortcode}`);
@@ -149,6 +153,46 @@ describe("downloader @user", () => {
     expect(code).toBe(1);
     expect(envelope.error.code).toBe("blocked");
     expect(envelope.error.hint).toContain("downloader login");
+  });
+});
+
+describe("downloader <facebook page URL>", () => {
+  test("a page URL lists the page and names the platform", async () => {
+    const { code, envelope } = await run(
+      "https://www.facebook.com/natgeo/videos",
+      "--list",
+    );
+    expect(code).toBe(0);
+    expect(events).toEqual(["facebook natgeo first"]);
+    expect(envelope.meta).toEqual({
+      user: "natgeo",
+      platform: "facebook",
+      more: false,
+    });
+  });
+
+  test("a block does not switch to the Instagram session", async () => {
+    await Bun.write(
+      join(config, "auth.json"),
+      JSON.stringify({ instagram: { cookies: { sessionid: "s" } } }),
+    );
+    listing = async () => {
+      throw new core.BlockedError("refused", 401);
+    };
+    const { code, envelope } = await run("facebook.com/natgeo", "--list");
+    expect(code).toBe(1);
+    expect(events).toEqual(["facebook natgeo first"]);
+    expect(envelope.error.code).not.toBe("session_refused");
+  });
+
+  test("a post URL downloads the post instead of listing", async () => {
+    const { code } = await run(
+      "https://www.facebook.com/natgeo/posts/123/",
+      "-o",
+      out,
+    );
+    expect(code).toBe(0);
+    expect(events).toEqual(["resolve 123"]);
   });
 });
 
