@@ -62,7 +62,7 @@ function target_index(argv: string[]): number {
     const arg = argv[i] as string;
     if (arg === "--") return i + 1 < argv.length ? i + 1 : -1;
     if (VALUE_FLAGS.has(arg)) i++;
-    else if (!arg.startsWith("-")) return i;
+    else if (arg === "-" || !arg.startsWith("-")) return i;
   }
   return -1;
 }
@@ -71,7 +71,7 @@ function pick_command(target: string): Command {
   if (target.startsWith("@")) return POSTS;
   const named = NAMED[target];
   if (named) return named;
-  if (/[./]/.test(target)) return GET;
+  if (target === "-" || /[./]/.test(target)) return GET;
   const guess = closest(target, Object.keys(NAMED));
   throw new UsageError(
     `Unknown command "${target}"`,

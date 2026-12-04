@@ -2,18 +2,8 @@ import { resolve as resolve_path } from "node:path";
 import { checkbox } from "@inquirer/prompts";
 import type { Post } from "@totallynotdavid/downloader";
 import { type CommandSpec, parse, UsageError } from "../args.ts";
-import { describe } from "../errors.ts";
-import { resolve_url, type Saved, save_media } from "../fetch-media.ts";
-import {
-  color,
-  data,
-  interactive,
-  json_ok,
-  log,
-  spin,
-  success,
-  warn,
-} from "../output.ts";
+import { report, save_batch } from "../batch.ts";
+import { color, data, interactive, json_ok, log, spin } from "../output.ts";
 import { Pager } from "../pager.ts";
 import { OUT_FLAG } from "./get.ts";
 
@@ -52,17 +42,6 @@ export const posts_spec: CommandSpec = {
 };
 
 const LOAD_MORE = -1;
-
-// Failures every later post would hit too. Any other failure belongs to its
-// post, and the batch moves on to the next one.
-const STOPS_BATCH = new Set([
-  "cancelled",
-  "blocked",
-  "session_refused",
-  "rate_limited",
-]);
-
-type Failed = { url: string; code: string; message: string };
 const CAPTION_WIDTH = 60;
 
 type Selection =
@@ -235,34 +214,24 @@ export async function run_posts(argv: string[]): Promise<number> {
   }
 
   const posts = await choose(pager, choice);
-  const saved: Saved[] = [];
-  const failed: Failed[] = [];
-  let i = 0;
-  for await (const post of posts) {
-    const total = progress_total(posts, pager, choice);
-    log(color.dim(`[${++i}${total ? `/${total}` : ""}] ${post.url}`));
-    try {
-      const { media, cookies } = await resolve_url(post.url, pager.cookies);
-      saved.push(await save_media(post.url, media, dir, cookies));
-    } catch (e) {
-      const { code, message } = describe(e);
-      if (STOPS_BATCH.has(code)) throw e;
-      warn(`${post.url} failed: ${message}`);
-      failed.push({ url: post.url, code, message });
-    }
-  }
-  if (i === 0) {
+  const batch = await save_batch(urls(posts), dir, {
+    total: () => progress_total(posts, pager, choice),
+    cookies: () => pager.cookies,
+  });
+  if (batch.tried === 0) {
     log("No posts selected.");
     if (flags["json"]) json_ok([], { user: handle });
     return 0;
   }
-  const count = saved.reduce((n, s) => n + s.files.length, 0);
-  success(
-    `Saved ${count} file${count === 1 ? "" : "s"} from ${plural(saved.length, "post")} to ${dir}`,
-  );
-  if (failed.length) warn(`${plural(failed.length, "post")} failed`);
-  if (flags["json"]) json_ok(saved, { user: handle, failed });
-  return failed.length ? 1 : 0;
+  const code = report(batch, dir);
+  if (flags["json"]) {
+    json_ok(batch.saved, { user: handle, failed: batch.failed });
+  }
+  return code;
+}
+
+async function* urls(posts: AsyncIterable<Post> | Post[]) {
+  for await (const post of posts) yield post.url;
 }
 
 // A streamed selection knows its total only once the account is fully listed
@@ -277,8 +246,4 @@ function progress_total(
   if (pager.done)
     return Math.min(cap ?? pager.posts.length, pager.posts.length);
   return cap;
-}
-
-function plural(n: number, noun: string): string {
-  return `${n} ${noun}${n === 1 ? "" : "s"}`;
 }
