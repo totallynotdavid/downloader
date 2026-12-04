@@ -1,9 +1,9 @@
 name: release
 
-# A tag publishes the package its prefix names: downloader-v1.3.0 publishes
-# packages/core and downloader-cli-v0.1.0 publishes packages/cli. A pull
-# request or a manual run from a branch verifies both packages and publishes
-# nothing.
+# A tag releases the package its prefix names. downloader-v1.3.0 publishes
+# packages/core to npm. downloader-cli-v0.1.0 attaches standalone binaries of
+# packages/cli to the GitHub release. A pull request or a manual run from a
+# branch builds both packages and releases nothing.
 on:
   push:
     tags:
@@ -116,21 +116,42 @@ jobs:
 
       - run: bun run check
 
-      # bun pm pack turns the workspace:* dependency into the version it points to.
       - name: Pack the package
+        if: matrix.dir == 'core'
         run: |
           mkdir -p "$RUNNER_TEMP/package"
           bun pm pack --destination "$RUNNER_TEMP/package"
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: matrix.dir == 'core'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: package-${{ matrix.dir }}
+          name: package
           path: ${{ runner.temp }}/package/*.tgz
           if-no-files-found: error
 
+      # Bun cross-compiles every target from one Linux runner.
+      - name: Compile the binaries
+        if: matrix.dir == 'cli'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          for target in linux-x64 linux-arm64 darwin-x64 darwin-arm64 windows-x64; do
+            ext=""
+            case "$target" in windows-*) ext=".exe" ;; esac
+            bun build src/index.ts --compile --minify --target="bun-$target" \
+              --outfile "$RUNNER_TEMP/bin/downloader-$target$ext"
+          done
+          cd "$RUNNER_TEMP/bin" && sha256sum downloader-* > SHA256SUMS
+
+      - if: matrix.dir == 'cli'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: binaries
+          path: ${{ runner.temp }}/bin/*
+          if-no-files-found: error
+
   publish:
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: [preflight, packages, verify]
+    if: startsWith(github.ref, 'refs/tags/downloader-v')
+    needs: [preflight, verify]
     runs-on: ubuntu-latest
 
     environment:
@@ -149,14 +170,15 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: package-${{ fromJSON(needs.packages.outputs.dirs)[0] }}
+          name: package
           path: ${{ runner.temp }}/package
 
       - run: npm publish "$RUNNER_TEMP"/package/*.tgz
 
+  # publish is skipped for a CLI tag, so the job runs unless a need failed.
   github:
-    if: startsWith(github.ref, 'refs/tags/')
-    needs: [packages, publish]
+    if: startsWith(github.ref, 'refs/tags/') && !failure() && !cancelled()
+    needs: [packages, verify, publish]
     runs-on: ubuntu-latest
 
     permissions:
@@ -170,7 +192,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - if: env.DIR == 'cli'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: binaries
+          path: ${{ runner.temp }}/bin
+
       - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           body_path: packages/${{ env.DIR }}/release-notes.md
           generate_release_notes: true
+          files:
+            ${{ env.DIR == 'cli' && format('{0}/bin/*', runner.temp) || '' }}
