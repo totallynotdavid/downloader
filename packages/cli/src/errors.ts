@@ -76,7 +76,10 @@ export function describe(e: unknown): Failure {
         "The site is rate limiting this network. Wait a few minutes and retry.",
       );
     }
-    if (e.statusCode === 401 || e.statusCode === 403) {
+    // The message says what to do: only the extractor knows how its site
+    // signs a user in.
+    if (e.statusCode === 401) return failure("login_required", e.message, 1);
+    if (e.statusCode === 403) {
       return failure(
         "refused",
         e.message,
