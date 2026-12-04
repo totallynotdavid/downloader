@@ -105,10 +105,10 @@ export default async function resolve(
     const urls: MediaResult["urls"] = [];
     const music_url = info.musicInfos?.playUrl?.[0];
     if (image_urls.length > 0 && !video_url) {
-      image_urls.forEach((url, i) => {
+      image_urls.forEach((image_url, i) => {
         urls.push({
           type: "image",
-          url,
+          url: image_url,
           filename: `tiktok-${info.id}-${i + 1}.jpg`,
         });
       });

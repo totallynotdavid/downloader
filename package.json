@@ -1,19 +1,18 @@
 {
   "name": "downloader-workspace",
   "private": true,
-  "type": "module",
   "workspaces": [
     "packages/core",
     "packages/cli"
   ],
+  "type": "module",
   "scripts": {
     "check": "bun run lint && bun run --filter './packages/core' check && bun run --filter './packages/cli' check",
-    "fix": "bun x biome check --write . && oxfmt '**/*.md' '**/*.yml'",
-    "lint": "bun x biome check . && oxfmt --check '**/*.md' '**/*.yml'",
+    "fix": "oxlint --fix && oxfmt",
+    "lint": "oxlint && oxfmt --check",
     "test": "bun run --filter './packages/*' test"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
     "bunup": "^0.16.32",

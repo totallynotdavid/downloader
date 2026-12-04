@@ -10,7 +10,7 @@ function strip_query(u: string): string {
     const parsed = new URL(u);
     const kept = [...parsed.searchParams]
       .filter(([key]) => STABLE_QUERY_KEYS.has(key))
-      .sort(([a], [b]) => a.localeCompare(b))
+      .toSorted(([a], [b]) => a.localeCompare(b))
       .map(([key, value]) => `${key}=${value}`)
       .join("&");
     const base = `${parsed.origin}${parsed.pathname}`;

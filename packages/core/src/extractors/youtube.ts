@@ -124,7 +124,7 @@ function select_urls(formats: YoutubeFormat[], video_id: string): MediaItem[] {
         f.width &&
         f.width > 0,
     )
-    .sort((a, b) => (b.width || 0) - (a.width || 0))[0];
+    .toSorted((a, b) => (b.width || 0) - (a.width || 0))[0];
 
   if (combined?.url) {
     urls.push({
@@ -143,7 +143,7 @@ function select_urls(formats: YoutubeFormat[], video_id: string): MediaItem[] {
         (!f.audioChannels || f.audioChannels === 0) &&
         f.mimeType.includes("video/mp4"),
     )
-    .sort((a, b) => (b.width || 0) - (a.width || 0))[0];
+    .toSorted((a, b) => (b.width || 0) - (a.width || 0))[0];
 
   const audio_only = formats
     .filter(
@@ -154,7 +154,7 @@ function select_urls(formats: YoutubeFormat[], video_id: string): MediaItem[] {
         (!f.width || f.width === 0) &&
         f.mimeType.includes("audio/mp4"),
     )
-    .sort((a, b) => b.bitrate - a.bitrate)[0];
+    .toSorted((a, b) => b.bitrate - a.bitrate)[0];
 
   if (
     video_only?.url &&
