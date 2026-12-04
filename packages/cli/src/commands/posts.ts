@@ -1,6 +1,7 @@
 import { resolve as resolve_path } from "node:path";
 import { checkbox } from "@inquirer/prompts";
 import type { Post } from "@totallynotdavid/downloader";
+import { type Account, account } from "../accounts.ts";
 import { type CommandSpec, parse, UsageError } from "../args.ts";
 import { report, save_batch } from "../batch.ts";
 import { color, data, interactive, json_ok, log, spin } from "../output.ts";
@@ -9,9 +10,9 @@ import { OUT_FLAG } from "./get.ts";
 
 export const posts_spec: CommandSpec = {
   name: "posts",
-  usage: "@<user>",
+  usage: "<@user | profile URL>",
   description:
-    "List an Instagram account's posts and download the ones you pick.",
+    "List an Instagram or Facebook account's posts and download the ones you pick.",
   flags: [
     OUT_FLAG,
     { name: "all", type: "boolean", description: "Download every post" },
@@ -38,6 +39,7 @@ export const posts_spec: CommandSpec = {
     "downloader @natgeo --limit 5 -o natgeo",
     "downloader @natgeo --list",
     "downloader @natgeo --pick 1,4-6",
+    "downloader https://www.facebook.com/natgeo --limit 5",
   ],
 };
 
@@ -125,7 +127,7 @@ async function prompt(pager: Pager): Promise<Post[]> {
       : [{ name: color.cyan("Load more posts…"), value: LOAD_MORE }];
     const picked = await checkbox(
       {
-        message: `Posts from @${pager.handle}`,
+        message: `Posts from ${pager.account.name}`,
         choices: [...choices, ...more],
         pageSize: 15,
         loop: false,
@@ -173,7 +175,7 @@ async function choose(
       const missing = choice.numbers.filter((n) => n > pager.posts.length);
       if (missing.length) {
         throw new UsageError(
-          `@${pager.handle} has only ${pager.posts.length} posts; no post ${missing[0]}`,
+          `${pager.account.name} has only ${pager.posts.length} posts; no post ${missing[0]}`,
         );
       }
       return choice.numbers.map((n) => pager.posts[n - 1] as Post);
@@ -183,9 +185,13 @@ async function choose(
   }
 }
 
+function envelope(target: Account) {
+  return { user: target.handle, platform: target.platform };
+}
+
 function print_list(pager: Pager, json: boolean): void {
   if (json) {
-    json_ok(pager.posts, { user: pager.handle, more: !pager.done });
+    json_ok(pager.posts, { ...envelope(pager.account), more: !pager.done });
     return;
   }
   const width = String(pager.posts.length).length;
@@ -198,15 +204,17 @@ function print_list(pager: Pager, json: boolean): void {
 
 export async function run_posts(argv: string[]): Promise<number> {
   const { flags, positionals } = parse(posts_spec, argv);
-  const handle = positionals[0]?.replace(/^@/, "");
-  if (!handle || positionals.length > 1) {
-    throw new UsageError("Give exactly one account, such as @natgeo");
+  const target = positionals[0] ? account(positionals[0]) : undefined;
+  if (!target?.handle || positionals.length > 1) {
+    throw new UsageError(
+      "Give exactly one account, such as @natgeo or https://www.facebook.com/natgeo",
+    );
   }
   const choice = selection(flags);
   const dir = resolve_path(String(flags["out"] ?? "."));
-  const pager = new Pager(handle);
+  const pager = new Pager(target);
 
-  const spinner = spin(`Loading posts from @${handle}`);
+  const spinner = spin(`Loading posts from ${target.name}`);
   await pager.more().finally(() => spinner.stop());
   if (choice.kind === "list") {
     print_list(pager, Boolean(flags["json"]));
@@ -220,12 +228,12 @@ export async function run_posts(argv: string[]): Promise<number> {
   });
   if (batch.tried === 0) {
     log("No posts selected.");
-    if (flags["json"]) json_ok([], { user: handle });
+    if (flags["json"]) json_ok([], envelope(target));
     return 0;
   }
   const code = report(batch, dir);
   if (flags["json"]) {
-    json_ok(batch.saved, { user: handle, failed: batch.failed });
+    json_ok(batch.saved, { ...envelope(target), failed: batch.failed });
   }
   return code;
 }

@@ -1,15 +1,12 @@
-import {
-  BlockedError,
-  listInstagramPosts,
-  type Post,
-} from "@totallynotdavid/downloader";
+import { BlockedError, type Post } from "@totallynotdavid/downloader";
+import type { Account } from "./accounts.ts";
 import { debug } from "./output.ts";
 import { type Cookies, saved_cookies, session_refused } from "./session.ts";
 
-// Pages through an account's posts. Starts anonymous and switches to the
-// saved session on the first block. Signed-in cursors are not interchangeable
-// with anonymous ones, so a switch restarts from the top and skips posts
-// already seen.
+// Pages through an account's posts. An Instagram listing starts anonymous and
+// switches to the saved session on the first block. Signed-in cursors are not
+// interchangeable with anonymous ones, so a switch restarts from the top and
+// skips posts already seen.
 export class Pager {
   readonly posts: Post[] = [];
   done = false;
@@ -17,10 +14,10 @@ export class Pager {
   private cursor: string | undefined;
   private readonly seen = new Set<string>();
 
-  readonly handle: string;
+  readonly account: Account;
 
-  constructor(handle: string) {
-    this.handle = handle;
+  constructor(account: Account) {
+    this.account = account;
   }
 
   async more(): Promise<Post[]> {
@@ -44,21 +41,22 @@ export class Pager {
   }
 
   private async page() {
+    const { handle, list, platform } = this.account;
     const options = (cursor: string | undefined) => ({
       ...(cursor ? { cursor } : {}),
       ...(this.cookies ? { cookies: this.cookies } : {}),
     });
     try {
-      return await listInstagramPosts(this.handle, options(this.cursor));
+      return await list(handle, options(this.cursor));
     } catch (e) {
+      // The saved session is an Instagram one.
+      if (platform !== "instagram") throw e;
       if (this.cookies || !(e instanceof BlockedError)) throw e;
       const saved = await saved_cookies();
       if (!saved) throw e;
       debug("anonymous listing was refused; switching to the saved session");
       this.cookies = saved;
-      return listInstagramPosts(this.handle, options(undefined)).catch(
-        session_refused,
-      );
+      return list(handle, options(undefined)).catch(session_refused);
     }
   }
 }

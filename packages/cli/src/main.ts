@@ -1,4 +1,5 @@
 import pkg from "../package.json" with { type: "json" };
+import { account } from "./accounts.ts";
 import { type CommandSpec, closest, help, UsageError } from "./args.ts";
 import {
   login_spec,
@@ -37,7 +38,7 @@ const POSTS: Command = { spec: posts_spec, run: run_posts };
 
 const ROOT: CommandSpec = {
   name: "downloader",
-  usage: "<url | @user> [options]",
+  usage: "<url | @user | profile URL> [options]",
   description: "Download media from Instagram, TikTok, YouTube, X and more.",
   flags: [],
   examples: [
@@ -70,7 +71,7 @@ function target_index(argv: string[]): number {
 }
 
 function pick_command(target: string): Command {
-  if (target.startsWith("@")) return POSTS;
+  if (account(target)) return POSTS;
   const named = NAMED[target];
   if (named) return named;
   if (target === "-" || /[./]/.test(target)) return GET;
@@ -79,7 +80,7 @@ function pick_command(target: string): Command {
     `Unknown command "${target}"`,
     guess
       ? `Did you mean downloader ${guess}?`
-      : "Pass a full URL, @user, or a command. Run downloader --help.",
+      : "Pass a full URL, @user, a profile URL, or a command. Run downloader --help.",
   );
 }
 
@@ -100,7 +101,7 @@ async function welcome(): Promise<void> {
   log("");
   log(`  ${color.bold("Welcome to downloader.")}`);
   log(
-    `  Pass a post URL to save its media, or ${color.cyan("@user")} to pick posts from an Instagram account.`,
+    `  Pass a post URL to save its media, or ${color.cyan("@user")} or a Facebook page URL to pick posts from an account.`,
   );
   log(
     `  When Instagram refuses anonymous access, ${color.cyan("downloader login")} saves a session to retry with.`,
