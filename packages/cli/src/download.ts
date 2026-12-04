@@ -18,6 +18,8 @@ export type DownloadJob = {
   on_progress?: (received: number, total: number | undefined) => void;
   // How long the server may send nothing before the download fails.
   idle_ms?: number;
+  // The most bytes one request asks for.
+  chunk_bytes?: number;
 };
 
 // CDN answers for a signed URL that expired or was refused.
@@ -94,18 +96,19 @@ async function request(
 
 async function fetch_fresh(
   job: DownloadJob,
+  url: string,
   headers: Record<string, string>,
   idle: IdleTimer,
 ): Promise<{ res: Response; url: string }> {
   try {
-    return { res: await request(job.url, headers, idle), url: job.url };
+    return { res: await request(url, headers, idle), url };
   } catch (e) {
     const status = e instanceof NetworkError ? e.statusCode : undefined;
     if (!job.refresh || status === undefined || !EXPIRED.has(status)) throw e;
     // The re-resolve runs on the library's own timeout.
     idle.stop();
-    const url = await job.refresh();
-    return { res: await request(url, headers, idle), url };
+    const fresh = await job.refresh();
+    return { res: await request(fresh, headers, idle), url: fresh };
   }
 }
 
@@ -117,40 +120,55 @@ async function size(path: string): Promise<number> {
   }
 }
 
-type Fetched = { res: Response; url: string; offset: number };
+// googlevideo.com sends about 30 KB/s for a request with no Range or with a
+// range over 10 MiB, and full speed for a range of 10 MiB or less.
+const CHUNK = 10 * 1024 * 1024;
 
-// Asks for the bytes past the .part an earlier run left. Only a 206 whose
-// Content-Range starts where the .part ends continues it. A 200 is the whole
-// file, and any other range answer, 416 included, fetches the whole file again.
-async function fetch_resumed(
+type Chunk = {
+  res: Response;
+  url: string;
+  // Where the body starts in the file: 0 for a whole-file 200.
+  start: number;
+  total: number | undefined;
+};
+
+// Asks for one chunk at offset. A server that ignores Range answers 200
+// with the whole file. A 416 past the start means the .part is unusable, so the
+// file starts over.
+async function fetch_chunk(
   job: DownloadJob,
-  part: string,
+  url: string,
+  offset: number,
   idle: IdleTimer,
-): Promise<Fetched> {
-  const whole = async () => ({
-    ...(await fetch_fresh(job, job.headers, idle)),
-    offset: 0,
-  });
-  const offset = await size(part);
-  if (offset === 0) return whole();
+): Promise<Chunk> {
+  const range = `bytes=${offset}-${offset + (job.chunk_bytes ?? CHUNK) - 1}`;
   let fetched: { res: Response; url: string };
   try {
-    const range = { ...job.headers, range: `bytes=${offset}-` };
-    fetched = await fetch_fresh(job, range, idle);
+    fetched = await fetch_fresh(job, url, { ...job.headers, range }, idle);
   } catch (e) {
-    if (e instanceof NetworkError && e.statusCode === 416) return whole();
+    if (offset > 0 && e instanceof NetworkError && e.statusCode === 416) {
+      return fetch_chunk(job, url, 0, idle);
+    }
     throw e;
   }
   const { res } = fetched;
-  if (res.status !== 206) return { ...fetched, offset: 0 };
-  if (range_start(res) === offset) return { ...fetched, offset };
-  await res.body?.cancel();
-  return whole();
-}
-
-function range_start(res: Response): number | undefined {
-  const start = res.headers.get("content-range")?.match(/^bytes (\d+)-/)?.[1];
-  return start === undefined ? undefined : Number(start);
+  if (res.status !== 206) {
+    const length = Number(res.headers.get("content-length"));
+    return { ...fetched, start: 0, total: length > 0 ? length : undefined };
+  }
+  const match = res.headers
+    .get("content-range")
+    ?.match(/^bytes (\d+)-\d+\/(\d+|\*)$/);
+  const start = Number(match?.[1]);
+  if (start !== offset) {
+    await res.body?.cancel();
+    if (offset === 0) {
+      throw new NetworkError(`Bad range from ${new URL(url).host}`, 502);
+    }
+    return fetch_chunk(job, url, 0, idle);
+  }
+  const total = match?.[2] === "*" ? undefined : Number(match?.[2]);
+  return { ...fetched, start, total };
 }
 
 // The filename comes from the site's data, so it is reduced to one path
@@ -172,39 +190,56 @@ export async function download(
 
   await mkdir(dir, { recursive: true });
   const idle = new IdleTimer(job.idle_ms ?? IDLE_MS);
+  // The file grows in a .part and is renamed when complete, so an interrupted
+  // run never leaves a file that a later run would skip as downloaded. The next
+  // run resumes from the .part's size.
   const part = `${path}.part`;
+  let url = job.url;
+  let offset = await size(part);
   try {
-    const { res, url, offset } = await fetch_resumed(job, part, idle);
-    return await save(res, path, offset, job, () => idle.touch()).catch((e) => {
-      throw idle.error(e, url);
-    });
+    for (;;) {
+      const chunk = await fetch_chunk(job, url, offset, idle);
+      url = chunk.url;
+      const end = await append(chunk, part, job, () => idle.touch()).catch(
+        (e) => {
+          throw idle.error(e, url);
+        },
+      );
+      const done =
+        chunk.res.status !== 206 ||
+        (chunk.total === undefined
+          ? end - chunk.start < (job.chunk_bytes ?? CHUNK)
+          : end >= chunk.total);
+      if (done) {
+        await rename(part, path);
+        return { path, bytes: end, skipped: false };
+      }
+      if (end === chunk.start) {
+        throw new NetworkError(`Empty range from ${new URL(url).host}`, 502);
+      }
+      offset = end;
+    }
   } finally {
     idle.stop();
   }
 }
 
-// Writes to a .part file and renames it when complete, so an interrupted run
-// never leaves a file that a later run would skip as already downloaded. A
-// failed run keeps the .part for the next run to resume.
-async function save(
-  res: Response,
-  path: string,
-  offset: number,
+// Writes one response body into the .part at chunk.start and returns the
+// offset where it ended.
+async function append(
+  chunk: Chunk,
+  part: string,
   job: DownloadJob,
-  on_chunk: () => void,
-): Promise<DownloadResult> {
-  const length = Number(res.headers.get("content-length"));
-  const total =
-    Number.isFinite(length) && length > 0 ? offset + length : undefined;
-  const part = `${path}.part`;
-  const file = await open(part, offset ? "a" : "w");
-  let received = offset;
+  on_data: () => void,
+): Promise<number> {
+  const file = await open(part, chunk.start ? "a" : "w");
+  let received = chunk.start;
   try {
-    for await (const chunk of res.body as AsyncIterable<Uint8Array>) {
-      on_chunk();
-      await file.write(chunk);
-      received += chunk.byteLength;
-      job.on_progress?.(received, total);
+    for await (const data of chunk.res.body as AsyncIterable<Uint8Array>) {
+      on_data();
+      await file.write(data);
+      received += data.byteLength;
+      job.on_progress?.(received, chunk.total);
     }
   } catch (e) {
     await file.close();
@@ -212,6 +247,5 @@ async function save(
     throw e;
   }
   await file.close();
-  await rename(part, path);
-  return { path, bytes: received, skipped: false };
+  return received;
 }
