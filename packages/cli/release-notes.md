@@ -1,36 +1,51 @@
-@totallynotdavid/downloader-cli 0.1.0 is out.
+@totallynotdavid/downloader-cli 0.2.0 is out.
 
-This is the first release of `downloader`, a command line tool built on
-`@totallynotdavid/downloader`. It saves the media of a public post from
-Instagram, TikTok, YouTube, X, Reddit, Facebook, Pinterest or Imgur.
+This release comes a day after 0.1.0. It makes the download smaller, adds an
+install script and fixes three defects.
 
-`downloader <url>` saves each media item to the current directory, or the one
-given with `-o`. A file that already exists is skipped. A download is written to
-a `.part` file and renamed when complete, and an expired media URL is resolved
-once more.
+The binaries now ship compressed: `downloader-<os>-<arch>.tar.gz` for Linux and
+macOS, `downloader-windows-x64.zip` for Windows. The Linux x64 download drops
+from 109 MB to 51 MB, macOS arm64 from 89 MB to 40 MB. Unpacked, the binary is
+still about 100 MB, because it carries the Bun runtime; the tool's own code is
+82 KB.
 
-`downloader @user` lists an Instagram account's posts in a checkbox picker.
-"Load more posts…" fetches the next page and keeps the checked posts. Only the
-checked posts are resolved and downloaded. Scripts choose with `--all`,
-`--limit <n>` or `--pick 1,4-6`, and `--list` prints the numbered posts.
+`install.sh` installs the newest binary for Linux or macOS into `~/.local/bin`
+and checks it against `SHA256SUMS`:
 
-No login is needed. When Instagram refuses anonymous access, `downloader login`
-saves a session from a pasted `sessionid`, a `cookies.txt` file or stdin, and
-checks it first. The tool tries each request without the session and uses it
-only after a refusal. `whoami` and `logout` check and delete it. The session is
-stored in `auth.json` with mode `0600`.
+```sh
+curl -fsSL https://raw.githubusercontent.com/totallynotdavid/downloader/master/packages/cli/install.sh | sh
+```
 
-Data goes to stdout and everything else to stderr. `--json` prints one envelope
-for scripts. Exit code 1 means a failed request, 2 a usage error.
+`downloader @user --all`, `--limit` and `--pick` no longer stop at the first
+post that fails. The failed post is reported, the others download, and the
+command exits 1. `--json` lists the failures in `meta.failed`. A block, a rate
+limit or a refused session still stops the run.
+
+A filename that a site's data supplies is reduced to a single safe path segment,
+so a file is always written inside the `-o` directory.
+
+When Instagram refuses the saved session as well as the anonymous request, the
+error is now `session_refused` with a hint to log in again, instead of the
+anonymous block hint.
+
+## Breaking changes
+
+The release assets changed name and format. A script that downloaded
+`downloader-linux-x64` must fetch `downloader-linux-x64.tar.gz` and unpack it:
+
+```sh
+# 0.1.0
+curl -fLo downloader .../downloader-cli-v0.1.0/downloader-linux-x64
+# 0.2.0
+curl -fL .../downloader-cli-v0.2.0/downloader-linux-x64.tar.gz | tar -xz
+```
 
 ## Known problems
 
-Instagram can block anonymous requests from datacenter IPs. Log in, or retry
-from a residential network.
+None known.
 
 ## What to do
 
-Download the binary for your system from the assets below, make it executable,
-and put it on your `PATH`. It needs no Node or Bun. Check it against
-`SHA256SUMS`. Report problems at
+Run the install script, or download the archive for your system from the assets
+below and put `downloader` on your `PATH`. Report problems at
 https://github.com/totallynotdavid/downloader/issues.
