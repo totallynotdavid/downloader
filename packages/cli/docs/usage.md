@@ -105,7 +105,8 @@ For several URLs and for `@user`, `meta.failed` lists each post that failed with
 its `url`, `code` and `message`.
 
 An error names the host that failed, never the full URL: media URLs carry signed
-tokens. A site that answers 401 or 403 fails with `refused`.
+tokens. A site that wants a signed-in user fails with `login_required`, and one
+that refuses the request fails with `refused`.
 
 `NO_COLOR` turns colors off. `--debug`, or `DOWNLOADER_DEBUG=1`, prints each
 request as method, host, path, status and time, without the query string. A
