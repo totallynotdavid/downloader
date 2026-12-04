@@ -63,7 +63,7 @@ export function describe(e: unknown): Failure {
       "blocked",
       e.message,
       1,
-      "Instagram refused anonymous access from this network. Run `downloader login instagram`, or retry from a residential IP.",
+      "Instagram refused anonymous access from this network. Run downloader login, or retry from another network.",
     );
   }
   if (e instanceof NetworkError) {

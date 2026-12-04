@@ -4,7 +4,7 @@ import {
   type Post,
 } from "@totallynotdavid/downloader";
 import { debug } from "./output.ts";
-import { type Cookies, saved_cookies } from "./session.ts";
+import { type Cookies, saved_cookies, session_refused } from "./session.ts";
 
 // Pages through an account's posts. Starts anonymous and switches to the
 // saved session on the first block. Signed-in cursors are not interchangeable
@@ -56,7 +56,9 @@ export class Pager {
       if (!saved) throw e;
       debug("anonymous listing was refused; switching to the saved session");
       this.cookies = saved;
-      return listInstagramPosts(this.handle, options(undefined));
+      return listInstagramPosts(this.handle, options(undefined)).catch(
+        session_refused,
+      );
     }
   }
 }
