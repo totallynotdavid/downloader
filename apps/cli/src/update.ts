@@ -6,7 +6,7 @@ const RELEASES =
   "https://api.github.com/repos/totallynotdavid/downloader/releases?per_page=50";
 const RELEASE_PAGE = "https://github.com/totallynotdavid/downloader/releases";
 const INSTALL =
-  "curl -fsSL https://raw.githubusercontent.com/totallynotdavid/downloader/master/packages/cli/install.sh | sh";
+  "curl -fsSL https://raw.githubusercontent.com/totallynotdavid/downloader/master/apps/cli/install.sh | sh";
 const TAG = /^downloader-cli-v(\d+)\.(\d+)\.(\d+)$/;
 const CHECK_EVERY_MS = 24 * 60 * 60 * 1000;
 // The check runs beside the command and a slow network must not hold the

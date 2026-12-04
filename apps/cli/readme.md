@@ -11,7 +11,7 @@ Instagram refuses anonymous access.
 On Linux or macOS:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/totallynotdavid/downloader/master/packages/cli/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/totallynotdavid/downloader/master/apps/cli/install.sh | sh
 ```
 
 With Node 22.13 or newer on your `PATH`, the script installs an 80 KB Node

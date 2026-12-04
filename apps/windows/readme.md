@@ -14,8 +14,8 @@ The XAML compiler runs only on Windows. From the repository root:
 
 ```sh
 bun install
-bun run --filter './packages/cli' build:engine
-cd packages/windows
+bun run --filter './apps/cli' build:engine
+cd apps/windows
 dotnet build App/Downloader.csproj -c Release -p:Platform=x64 -p:GenerateAppxPackageOnBuild=true
 ```
 
@@ -24,7 +24,7 @@ The unsigned package lands in `dist/`. The Store signs the package it publishes.
 ## Test
 
 `Engine.Tests` drives a real engine binary through `EngineClient`. It runs on
-any platform with the .NET 10 SDK. Run it from `packages/windows`, where
+any platform with the .NET 10 SDK. Run it from `apps/windows`, where
 `global.json` selects the Microsoft.Testing.Platform runner:
 
 ```sh
