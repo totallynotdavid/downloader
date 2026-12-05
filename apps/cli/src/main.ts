@@ -14,6 +14,7 @@ import {
   run_whoami,
   whoami_spec,
 } from "./commands/auth.ts";
+import { comments_spec, run_comments } from "./commands/comments.ts";
 import { get_spec, run_get } from "./commands/get.ts";
 import { posts_spec, run_posts } from "./commands/posts.ts";
 import { run_serve, serve_spec } from "./commands/serve.ts";
@@ -38,6 +39,7 @@ const NAMED: Record<string, Command> = {
   login: { spec: login_spec, run: run_login },
   logout: { spec: logout_spec, run: run_logout },
   whoami: { spec: whoami_spec, run: run_whoami },
+  comments: { spec: comments_spec, run: run_comments },
   serve: { spec: serve_spec, run: run_serve },
 };
 const GET: Command = { spec: get_spec, run: run_get };
@@ -58,7 +60,7 @@ const ROOT: CommandSpec = {
 // Flags that take the next argument as their value, so the search for the
 // target skips that value.
 const VALUE_FLAGS = new Set(
-  [get_spec, posts_spec, login_spec]
+  [get_spec, posts_spec, login_spec, comments_spec]
     .flatMap((spec) => spec.flags)
     .filter((flag) => flag.type === "string")
     .flatMap((flag) => [
@@ -95,6 +97,7 @@ function root_help(): string {
   return help(ROOT, [
     get_spec,
     posts_spec,
+    comments_spec,
     login_spec,
     logout_spec,
     whoami_spec,

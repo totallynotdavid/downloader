@@ -6,8 +6,15 @@ export {
   type SavedOptions,
 } from "./extractors/instagram-saved.ts";
 export { getInstagramViewer } from "./extractors/instagram-session.ts";
+export {
+  listInstagramComments,
+  listInstagramReplies,
+} from "./extractors/instagram-comments.ts";
 
 export type {
+  Comment,
+  CommentPage,
+  ListCommentsOptions,
   InstagramViewer,
   MediaResult,
   MediaItem,

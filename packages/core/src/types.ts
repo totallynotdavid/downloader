@@ -60,3 +60,25 @@ export type PostPage = {
   posts: Post[];
   cursor?: string;
 };
+
+export type ListCommentsOptions = ResolveOptions & {
+  cursor?: string;
+};
+
+export type Comment = {
+  id: string;
+  author: string;
+  text: string;
+  // Unix seconds.
+  timestamp: number;
+  likes: number;
+  // Replies to a top-level comment; 0 on a reply.
+  replies: number;
+  // The comment a reply answers.
+  parent?: string;
+};
+
+export type CommentPage = {
+  comments: Comment[];
+  cursor?: string;
+};

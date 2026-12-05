@@ -54,6 +54,15 @@ export function media_items(node: MediaNode, shortcode: string): MediaItem[] {
   return item ? [item] : [];
 }
 
+// The numeric media ID a post URL names. Its shortcode is that ID in base 64.
+export function url_media_id(url: string): string {
+  const shortcode = URL.parse(url)?.pathname.match(SHORTCODE_REGEX)?.[1];
+  if (!shortcode) {
+    throw new ParseError("Could not parse post shortcode", "instagram");
+  }
+  return shortcode_to_media_id(shortcode);
+}
+
 function shortcode_to_media_id(shortcode: string): string {
   let id = 0n;
   for (const char of shortcode) {

@@ -6,7 +6,9 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
   BlockedError,
   getInstagramViewer,
+  listInstagramComments,
   listInstagramPosts,
+  listInstagramReplies,
   listInstagramSaved,
   ParseError,
 } from "../../src/index.ts";
@@ -273,6 +275,111 @@ describe("saved posts", () => {
     await expect(listInstagramSaved("viewer")).rejects.toBeInstanceOf(
       BlockedError,
     );
+    expect(calls).toEqual([]);
+  });
+});
+
+// Post BA is media ID 64: its shortcode is the ID in base 64.
+const POST = "https://www.instagram.com/p/BA/";
+
+function comment(pk: string, replies = 0) {
+  return {
+    pk,
+    text: `text ${pk}`,
+    created_at: 1700,
+    comment_like_count: 2,
+    child_comment_count: replies,
+    user: { username: "ana" },
+  };
+}
+
+function serve_comments() {
+  globalThis.fetch = (async (
+    input: string | URL | Request,
+    init?: RequestInit,
+  ) => {
+    const url = String(input);
+    calls.push({
+      url,
+      headers: new Headers(init?.headers),
+      form: new URLSearchParams(),
+    });
+    const later = url.includes("min_id=");
+    if (url.includes("/child_comments/")) {
+      return Response.json(
+        later
+          ? {
+              child_comments: [comment("13")],
+              has_more_head_child_comments: false,
+            }
+          : {
+              child_comments: [comment("12")],
+              has_more_head_child_comments: true,
+              next_min_child_cursor: "r/=",
+            },
+      );
+    }
+    return Response.json(
+      later
+        ? { comments: [comment("2")] }
+        : { comments: [comment("1", 2)], next_min_id: "c/=" },
+    );
+  }) as typeof fetch;
+}
+
+describe("comments", () => {
+  test("pages a post's comments by min_id", async () => {
+    serve_comments();
+    const first = await listInstagramComments(POST, { cookies: SESSION });
+    expect(first.comments).toEqual([
+      {
+        id: "1",
+        author: "ana",
+        text: "text 1",
+        timestamp: 1700,
+        likes: 2,
+        replies: 2,
+      },
+    ]);
+    expect(first.cursor).toBe("c/=");
+    const next = await listInstagramComments(POST, {
+      cookies: SESSION,
+      cursor: "c/=",
+    });
+    expect(next.comments.map((c) => c.id)).toEqual(["2"]);
+    expect(next.cursor).toBeUndefined();
+    const base =
+      "https://www.instagram.com/api/v1/media/64/comments/?can_support_threading=true&permalink_enabled=false";
+    expect(calls.map((c) => c.url)).toEqual([base, `${base}&min_id=c%2F%3D`]);
+  });
+
+  test("pages one comment's replies and names the parent", async () => {
+    serve_comments();
+    const first = await listInstagramReplies(POST, "1", { cookies: SESSION });
+    expect(first.comments[0]).toMatchObject({ id: "12", parent: "1" });
+    expect(first.cursor).toBe("r/=");
+    const next = await listInstagramReplies(POST, "1", {
+      cookies: SESSION,
+      cursor: "r/=",
+    });
+    expect(next.comments.map((c) => c.id)).toEqual(["13"]);
+    expect(next.cursor).toBeUndefined();
+    expect(calls.map((c) => c.url)).toEqual([
+      "https://www.instagram.com/api/v1/media/64/comments/1/child_comments/",
+      "https://www.instagram.com/api/v1/media/64/comments/1/child_comments/?min_id=r%2F%3D",
+    ]);
+  });
+
+  test("no session, or a URL that is not a post, is refused before any request", async () => {
+    serve_comments();
+    await expect(listInstagramComments(POST)).rejects.toBeInstanceOf(
+      BlockedError,
+    );
+    await expect(
+      listInstagramComments("https://www.instagram.com/natgeo/", {
+        cookies: SESSION,
+      }),
+    ).rejects.toBeInstanceOf(ParseError);
     expect(calls).toEqual([]);
   });
 });

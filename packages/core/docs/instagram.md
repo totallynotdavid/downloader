@@ -124,6 +124,30 @@ the same checks and post shape. The ID is the number that ends the collection's
 URL, `instagram.com/<you>/saved/<name>/<id>/`; an ID that is not a number
 rejects with a `ParseError` before any request.
 
+## List comments
+
+```ts
+const page = await listInstagramComments(url, { cookies, cursor });
+const replies = await listInstagramReplies(url, comment.id, {
+  cookies,
+  cursor,
+});
+```
+
+`listInstagramComments` lists a post's top-level comments, 15 to a page, through
+`GET /api/v1/media/<id>/comments/?min_id=<cursor>`. Instagram answers this
+endpoint only for a signed-in viewer, so a `sessionid` is required: without one
+it rejects with a `BlockedError` before any request. A URL without a post
+shortcode rejects with a `ParseError`. A page holds `comments` and, while more
+remain, the `cursor` for the next page.
+
+Each `Comment` holds `id`, `author` (the username), `text`, `timestamp` in Unix
+seconds, `likes` and `replies`, the reply count. `listInstagramReplies` lists
+the replies to one comment through
+`GET /api/v1/media/<id>/comments/<comment id>/child_comments/?min_id=<cursor>`,
+about 9 to a page, with the same checks. A reply carries `parent`, the ID of the
+comment it answers.
+
 ## Anonymous access
 
 Instagram can block anonymous requests from datacenter IPs. A block is reported
