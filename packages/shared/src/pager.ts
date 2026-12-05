@@ -1,10 +1,16 @@
 import { BlockedError, type Post } from "@totallynotdavid/downloader";
 import type { Account } from "./accounts.ts";
 import { debug } from "./log.ts";
-import { type Cookies, saved_cookies, session_refused } from "./session.ts";
+import {
+  type Cookies,
+  required_cookies,
+  saved_cookies,
+  session_refused,
+} from "./session.ts";
 
 // Pages through an account's posts. An Instagram listing starts anonymous and
-// switches to the saved session on the first block. Signed-in cursors are not
+// switches to the saved session on the first block; a private listing starts
+// with the saved session. Signed-in cursors are not
 // interchangeable with anonymous ones, so a switch restarts from the top and
 // skips posts already seen.
 export class Pager {
@@ -41,11 +47,15 @@ export class Pager {
   }
 
   private async page() {
-    const { handle, list, platform } = this.account;
+    const { handle, list, platform, private: needs_session } = this.account;
     const options = (cursor: string | undefined) => ({
       ...(cursor ? { cursor } : {}),
       ...(this.cookies ? { cookies: this.cookies } : {}),
     });
+    if (needs_session) {
+      this.cookies ??= await required_cookies();
+      return list(handle, options(this.cursor)).catch(session_refused);
+    }
     try {
       return await list(handle, options(this.cursor));
     } catch (e) {

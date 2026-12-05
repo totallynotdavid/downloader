@@ -3,8 +3,9 @@
 `downloader` saves the media of a public post from Instagram, TikTok, YouTube,
 X, Reddit, Facebook, Pinterest or Imgur to the current directory. Pass `@user`
 or a Facebook page URL to list an account's posts and pick which ones to
-download. It needs no login; a saved Instagram session is used only when
-Instagram refuses anonymous access.
+download. Pass your own `instagram.com/<you>/saved/` URL to download your saved
+posts. It needs no login for public posts; a saved Instagram session is used
+when Instagram refuses anonymous access, and always for saved posts.
 
 ## Install
 

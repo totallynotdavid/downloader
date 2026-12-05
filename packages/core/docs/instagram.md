@@ -90,6 +90,21 @@ The regular account response contains no media URLs or timestamp. Set
 fill `timestamp` with Unix seconds. This adds one request per post. A failure
 rejects the whole page.
 
+## List saved posts
+
+```ts
+const page = await listInstagramSaved("me", { cookies, cursor, detail });
+```
+
+`listInstagramSaved` lists the posts the session's account saved, newest save
+first, 21 to a page, through `GET /api/v1/feed/saved/posts/?max_id=<cursor>`. It
+returns the same `PostPage` as `listInstagramPosts`. Only the account itself can
+see its saved posts, so a `sessionid` is required: without one it rejects with a
+`BlockedError` before any request. The first page checks the username against
+the session's viewer and rejects with a `NetworkError` whose `statusCode` is
+`401` when they differ. The feed returns full media nodes, so `detail: true`
+costs no extra request. Named collections are not listed.
+
 ## Anonymous access
 
 Instagram can block anonymous requests from datacenter IPs. A block is reported

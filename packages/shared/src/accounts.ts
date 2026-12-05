@@ -1,6 +1,7 @@
 import {
   listFacebookPosts,
   listInstagramPosts,
+  listInstagramSaved,
   type ListPostsOptions,
   type PostPage,
 } from "@totallynotdavid/downloader";
@@ -11,6 +12,8 @@ export type Account = {
   // How messages name the account: @natgeo, or facebook.com/natgeo.
   name: string;
   list: (handle: string, options: ListPostsOptions) => Promise<PostPage>;
+  // Only the account's own session can list it, such as its saved posts.
+  private?: true;
 };
 
 // Single path segments that name a site section, not an account.
@@ -50,6 +53,26 @@ function instagram(handle: string): Account {
   };
 }
 
+function instagram_saved(handle: string): Account {
+  return {
+    platform: "instagram",
+    handle,
+    name: `@${handle} saved posts`,
+    list: listInstagramSaved,
+    private: true,
+  };
+}
+
+// instagram.com/<user>/saved/ and its all-posts tab. A named collection is
+// not listed.
+function is_saved(segments: string[]): boolean {
+  const [, section, tab] = segments;
+  if (section !== "saved") return false;
+  return (
+    segments.length === 2 || (segments.length === 3 && tab === "all-posts")
+  );
+}
+
 function facebook(handle: string, path: string): Account {
   return {
     platform: "facebook",
@@ -79,9 +102,9 @@ export function account(target: string): Account | undefined {
   if (!first) return undefined;
 
   if (host === "instagram.com") {
-    return segments.length === 1 && !INSTAGRAM_SECTIONS.has(first)
-      ? instagram(first)
-      : undefined;
+    if (INSTAGRAM_SECTIONS.has(first)) return undefined;
+    if (segments.length === 1) return instagram(first);
+    return is_saved(segments) ? instagram_saved(first) : undefined;
   }
   if (host !== "facebook.com" && host !== "fb.com") return undefined;
   if (first === "profile.php") {

@@ -7,6 +7,7 @@ import {
   BlockedError,
   getInstagramViewer,
   listInstagramPosts,
+  listInstagramSaved,
   ParseError,
 } from "../../src/index.ts";
 
@@ -146,6 +147,75 @@ describe("signed-in failures", () => {
   test("no sessionid is refused before any request", async () => {
     serve(new Response(HOME));
     await expect(getInstagramViewer({})).rejects.toBeInstanceOf(BlockedError);
+    expect(calls).toEqual([]);
+  });
+});
+
+function feed(codes: string[], next: string | null) {
+  return Response.json({
+    items: codes.map((code) => ({ media: node(code) })),
+    more_available: next !== null,
+    next_max_id: next,
+  });
+}
+
+function serve_saved() {
+  globalThis.fetch = (async (
+    input: string | URL | Request,
+    init?: RequestInit,
+  ) => {
+    const url = String(input);
+    calls.push({
+      url,
+      headers: new Headers(init?.headers),
+      form: new URLSearchParams(),
+    });
+    if (url === "https://www.instagram.com/") return new Response(HOME);
+    return url.includes("max_id=")
+      ? feed(["S3"], null)
+      : feed(["S1", "S2"], "next/=");
+  }) as typeof fetch;
+}
+
+describe("saved posts", () => {
+  test("pages the viewer's saved feed by max_id", async () => {
+    serve_saved();
+    const first = await listInstagramSaved("Viewer", {
+      cookies: SESSION,
+      detail: true,
+    });
+    expect(first.posts.map((p) => p.shortcode)).toEqual(["S1", "S2"]);
+    expect(first.posts[0]?.media?.[0]?.url).toBe("https://cdn.test/S1.jpg");
+    expect(first.cursor).toBe("next/=");
+    expect(calls.map((c) => c.url)).toEqual([
+      "https://www.instagram.com/",
+      "https://www.instagram.com/api/v1/feed/saved/posts/",
+    ]);
+
+    calls = [];
+    const next = await listInstagramSaved("viewer", {
+      cookies: SESSION,
+      cursor: "next/=",
+    });
+    expect(next.posts.map((p) => p.shortcode)).toEqual(["S3"]);
+    expect(next.cursor).toBeUndefined();
+    expect(calls.map((c) => c.url)).toEqual([
+      "https://www.instagram.com/api/v1/feed/saved/posts/?max_id=next%2F%3D",
+    ]);
+  });
+
+  test("another account's saved posts are refused before the feed", async () => {
+    serve_saved();
+    const other = listInstagramSaved("natgeo", { cookies: SESSION });
+    await expect(other).rejects.toThrow(/visible only to that account/);
+    expect(calls.map((c) => c.url)).toEqual(["https://www.instagram.com/"]);
+  });
+
+  test("no session is refused before any request", async () => {
+    serve_saved();
+    await expect(listInstagramSaved("viewer")).rejects.toBeInstanceOf(
+      BlockedError,
+    );
     expect(calls).toEqual([]);
   });
 });

@@ -56,7 +56,7 @@ export function session_headers(
 // Instagram answers a signed-out or flagged session with a redirect to login.
 const BLOCKED_STATUSES = new Set([301, 302, 401, 403, 429]);
 
-async function session_get(
+export async function session_get(
   url: string,
   options: ResolveOptions & { headers: Record<string, string> },
 ): Promise<Response> {

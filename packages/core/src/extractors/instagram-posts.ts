@@ -8,7 +8,7 @@ import {
   session_tokens,
 } from "./instagram-session.ts";
 
-const USERNAME_REGEX = /^[A-Za-z0-9._]{1,30}$/;
+export const USERNAME_REGEX = /^[A-Za-z0-9._]{1,30}$/;
 const PAGE_SIZE = 12;
 const DETAIL_CONCURRENCY = 4;
 // Marks a cursor from the signed-in timeline, which pages by username.
@@ -37,7 +37,7 @@ function decode_cursor(cursor: string): { key: string; after: string } {
   return { key, after };
 }
 
-function to_post(node: MediaNode): Post {
+export function to_post(node: MediaNode): Post {
   const author = node.user?.username;
   const thumbnail =
     node.display_uri ?? node.image_versions2?.candidates?.[0]?.url;
@@ -62,7 +62,7 @@ function to_post(node: MediaNode): Post {
   return post;
 }
 
-function set_detail(post: Post, node: MediaNode): void {
+export function set_detail(post: Post, node: MediaNode): void {
   post.media = media_items(node, post.shortcode);
   if (node.taken_at) post.timestamp = node.taken_at;
 }

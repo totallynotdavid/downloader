@@ -32,6 +32,11 @@ mock.module("@totallynotdavid/downloader", () => ({
     events.push(`page ${options.cursor ?? "first"}`);
     return listing(options);
   },
+  listInstagramSaved: (account: string, options: core.ListPostsOptions) => {
+    const session = options.cookies?.["sessionid"] ?? "none";
+    events.push(`saved ${account} ${options.cursor ?? "first"} ${session}`);
+    return listing(options);
+  },
   listFacebookPosts: (account: string, options: core.ListPostsOptions) => {
     events.push(`facebook ${account} ${options.cursor ?? "first"}`);
     return listing(options);
@@ -153,6 +158,51 @@ describe("downloader @user", () => {
     expect(code).toBe(1);
     expect(envelope.error.code).toBe("blocked");
     expect(envelope.error.hint).toContain("downloader login");
+  });
+});
+
+describe("downloader <saved posts URL>", () => {
+  const saved_url = "https://www.instagram.com/acct/saved/all-posts/";
+
+  test("lists every page with the saved session from the first request", async () => {
+    await Bun.write(
+      join(config, "auth.json"),
+      JSON.stringify({ instagram: { cookies: { sessionid: "s" } } }),
+    );
+    two_pages();
+    const { code, envelope } = await run(saved_url, "--all", "-o", out);
+    expect(code).toBe(1);
+    expect(events).toEqual([
+      "saved acct first s",
+      "resolve a",
+      "resolve b",
+      "saved acct p2 s",
+      "resolve c",
+    ]);
+    expect(envelope.meta.user).toBe("acct");
+  });
+
+  test("without a saved session it asks for a login before any request", async () => {
+    const { code, envelope } = await run(saved_url, "--list");
+    expect(code).toBe(1);
+    expect(events).toEqual([]);
+    expect(envelope.error).toEqual({
+      code: "not_logged_in",
+      message: "No Instagram session is saved",
+      hint: "Run downloader login.",
+    });
+  });
+
+  test("a block names the session, not the network", async () => {
+    await Bun.write(
+      join(config, "auth.json"),
+      JSON.stringify({ instagram: { cookies: { sessionid: "s" } } }),
+    );
+    listing = async () => {
+      throw new core.BlockedError("refused", 401);
+    };
+    const { envelope } = await run(saved_url, "--list");
+    expect(envelope.error.code).toBe("session_refused");
   });
 });
 
