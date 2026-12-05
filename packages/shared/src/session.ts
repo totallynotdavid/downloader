@@ -11,8 +11,21 @@ export class SessionRefusedError extends Error {
   }
 }
 
+export class NoSessionError extends Error {
+  constructor() {
+    super("No Instagram session is saved");
+    this.name = "NoSessionError";
+  }
+}
+
 export async function saved_cookies(): Promise<Cookies | undefined> {
   return (await read_auth()).instagram?.cookies;
+}
+
+export async function required_cookies(): Promise<Cookies> {
+  const cookies = await saved_cookies();
+  if (!cookies) throw new NoSessionError();
+  return cookies;
 }
 
 // A block on a request that already carried the saved session means the

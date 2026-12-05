@@ -14,6 +14,14 @@ describe("account", () => {
     );
   });
 
+  test("reads an Instagram account's saved posts", () => {
+    const saved = "instagram natgeo @natgeo saved posts";
+    expect(named("https://www.instagram.com/natgeo/saved/")).toBe(saved);
+    expect(named("instagram.com/natgeo/saved/all-posts/")).toBe(saved);
+    expect(account("instagram.com/natgeo/saved/")?.private).toBe(true);
+    expect(account("instagram.com/natgeo/")?.private).toBeUndefined();
+  });
+
   test("reads Facebook pages and profiles", () => {
     expect(named("https://www.facebook.com/natgeo")).toBe(
       "facebook natgeo facebook.com/natgeo",
@@ -33,6 +41,8 @@ describe("account", () => {
     for (const target of [
       "https://www.instagram.com/p/C9QHtY2Pbor/",
       "https://www.instagram.com/explore/",
+      "https://www.instagram.com/natgeo/saved/trips/17900000000000000/",
+      "https://www.instagram.com/natgeo/reels/",
       "https://www.facebook.com/natgeo/posts/123",
       "https://www.facebook.com/watch/?v=1",
       "https://www.facebook.com/share/p/abc/",

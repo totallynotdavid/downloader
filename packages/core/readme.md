@@ -35,7 +35,8 @@ the media host. `result.meta` contains the post metadata.
 
 The supported platform URL forms are listed in
 [Using the library](docs/usage.md). `listInstagramPosts` lists an Instagram
-account's posts and `listFacebookPosts` a Facebook page's.
+account's posts, `listInstagramSaved` the session account's saved posts, and
+`listFacebookPosts` a Facebook page's.
 
 ## Documentation
 

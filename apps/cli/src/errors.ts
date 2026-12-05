@@ -4,7 +4,10 @@ import {
   ParseError,
   PlatformNotSupportedError,
 } from "@totallynotdavid/downloader";
-import { SessionRefusedError } from "@totallynotdavid/downloader-shared";
+import {
+  NoSessionError,
+  SessionRefusedError,
+} from "@totallynotdavid/downloader-shared";
 import { UsageError } from "./args.ts";
 
 export const ISSUES_URL =
@@ -51,6 +54,9 @@ export function describe(e: unknown): Failure {
     );
   }
   if (e instanceof CliError) return failure(e.code, e.message, 1, e.hint);
+  if (e instanceof NoSessionError) {
+    return failure("not_logged_in", e.message, 1, "Run downloader login.");
+  }
   if (e instanceof SessionRefusedError) {
     return failure(
       "session_refused",

@@ -33,6 +33,7 @@ export { forget_session, save_session, saved_username } from "./login.ts";
 export { Pager } from "./pager.ts";
 export {
   type Cookies,
+  NoSessionError,
   SessionRefusedError,
   saved_cookies,
   with_session,

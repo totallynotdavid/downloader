@@ -65,6 +65,19 @@ can open.
 files land before the account is fully listed. A failed post is handled as in
 [Download several posts](#download-several-posts).
 
+## Download your saved posts
+
+```sh
+downloader https://www.instagram.com/<you>/saved/all-posts/ --all -o saved
+```
+
+`instagram.com/<you>/saved/` and its `all-posts` tab list the posts the account
+saved, newest save first, with the same picker and flags as an account. Only the
+account itself can see them, so this target uses the saved session from the
+first request and fails with `not_logged_in` without one. A URL that names a
+different account than the session fails with `login_required`. A named
+collection, `/saved/<name>/<id>/`, is not supported.
+
 ## Log in to Instagram
 
 ```sh
