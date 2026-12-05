@@ -8,7 +8,7 @@ import {
   session_tokens,
 } from "./instagram-session.ts";
 
-export const USERNAME_REGEX = /^[A-Za-z0-9._]{1,30}$/;
+export const USERNAME_REGEX: RegExp = /^[A-Za-z0-9._]{1,30}$/;
 const PAGE_SIZE = 12;
 const DETAIL_CONCURRENCY = 4;
 // Marks a cursor from the signed-in timeline, which pages by username.
