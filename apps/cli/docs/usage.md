@@ -97,6 +97,21 @@ downloader https://www.instagram.com/<you>/saved/<name>/<id>/ --all -o trips
 A named collection lists only its posts. Copy its URL from the Saved page in the
 browser: the URL ends in the collection's ID.
 
+## Read a post's comments
+
+```sh
+downloader comments https://www.instagram.com/p/Df147tCiAyB/
+downloader comments https://www.instagram.com/p/Df147tCiAyB/ --replies --json > comments.json
+```
+
+`comments` prints one line per comment, `@author: text`. Instagram shows
+comments only to a signed-in viewer, so the command uses the saved session and
+fails with `not_logged_in` without one. `--replies` also reads the replies to
+each comment and prints them indented under it. `--limit <n>` stops after n
+top-level comments. With `--json`, `data` holds the comments in the same order,
+each with `id`, `author`, `text`, `timestamp`, `likes`, `replies` and, for a
+reply, `parent`.
+
 ## Keep post metadata
 
 ```sh

@@ -34,7 +34,9 @@ export { Pager } from "./pager.ts";
 export {
   type Cookies,
   NoSessionError,
+  required_cookies,
   SessionRefusedError,
   saved_cookies,
+  session_refused,
   with_session,
 } from "./session.ts";
