@@ -12,7 +12,8 @@ import {
 // switches to the saved session on the first block; a private listing starts
 // with the saved session. Signed-in cursors are not
 // interchangeable with anonymous ones, so a switch restarts from the top and
-// skips posts already seen.
+// skips posts already seen. posts holds only the posts keep accepts, so a
+// filter that matches rarely can read many pages per call.
 export class Pager {
   readonly posts: Post[] = [];
   done = false;
@@ -21,9 +22,11 @@ export class Pager {
   private readonly seen = new Set<string>();
 
   readonly account: Account;
+  private readonly keep: (post: Post) => boolean;
 
-  constructor(account: Account) {
+  constructor(account: Account, keep: (post: Post) => boolean = () => true) {
     this.account = account;
+    this.keep = keep;
   }
 
   async more(): Promise<Post[]> {
@@ -32,11 +35,10 @@ export class Pager {
       this.cursor = page.cursor;
       this.done = !page.cursor;
       const fresh = page.posts.filter((p) => !this.seen.has(p.shortcode));
-      for (const post of fresh) {
-        this.seen.add(post.shortcode);
-        this.posts.push(post);
-      }
-      if (fresh.length) return fresh;
+      for (const post of fresh) this.seen.add(post.shortcode);
+      const kept = fresh.filter(this.keep);
+      this.posts.push(...kept);
+      if (kept.length) return kept;
     }
     return [];
   }
