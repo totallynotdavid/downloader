@@ -61,6 +61,17 @@ Without a terminal, or with `--json`, choose the posts with a flag:
 The command fails with a usage error when none of them is given and no picker
 can open.
 
+`--type` and `--author` narrow the listing before any of these apply, so
+`--list` numbers, `--pick` and `--limit` count only matching posts. `--type`
+takes `photo`, `video` or `album`; an album holding a video is still an album.
+`--author` takes account names, with or without `@`. Both take a comma list. A
+filter that matches rarely reads many pages before the first post shows.
+
+```sh
+downloader https://www.instagram.com/<you>/saved/ --all --type video
+downloader https://www.instagram.com/<you>/saved/ --list --author natgeo,nasa
+```
+
 `--all` and `--limit` download each page of posts as it arrives, so the first
 files land before the account is fully listed. A failed post is handled as in
 [Download several posts](#download-several-posts).

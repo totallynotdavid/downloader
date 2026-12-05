@@ -137,6 +137,33 @@ describe("downloader @user", () => {
     expect(envelope.data).toHaveLength(1);
   });
 
+  test("--type and --author page past posts that do not match", async () => {
+    const [a, b, c] = posts as [core.Post, core.Post, core.Post];
+    listing = async ({ cursor }) =>
+      cursor
+        ? { posts: [{ ...c, type: "video" }] }
+        : {
+            posts: [a, { ...b, type: "video", author: "other" }],
+            cursor: "p2",
+          };
+    const { code, envelope } = await run(
+      "@acct",
+      "--type",
+      "video",
+      "--author",
+      "@Acct",
+      "--limit",
+      "1",
+      "-o",
+      out,
+    );
+    expect(code).toBe(0);
+    expect(events).toEqual(["page first", "page p2", "resolve c"]);
+    expect(envelope.data.map((s: { url: string }) => s.url)).toEqual([
+      "https://www.instagram.com/p/c/",
+    ]);
+  });
+
   test("a block on the saved session names the session", async () => {
     await Bun.write(
       join(config, "auth.json"),

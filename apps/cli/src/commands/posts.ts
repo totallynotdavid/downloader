@@ -37,12 +37,25 @@ export const posts_spec: CommandSpec = {
       type: "boolean",
       description: "Print the newest posts with their numbers and exit",
     },
+    {
+      name: "type",
+      type: "string",
+      arg: "kinds",
+      description: "Keep only these kinds of post: photo, video, album",
+    },
+    {
+      name: "author",
+      type: "string",
+      arg: "users",
+      description: "Keep only posts by these accounts (a,b)",
+    },
   ],
   examples: [
     "downloader @natgeo",
     "downloader @natgeo --limit 5 -o natgeo",
     "downloader @natgeo --list",
     "downloader @natgeo --pick 1,4-6",
+    "downloader https://www.instagram.com/<you>/saved/ --all --type video",
     "downloader https://www.facebook.com/natgeo --limit 5",
   ],
 };
@@ -106,8 +119,45 @@ function selection(
   return { kind: "prompt" };
 }
 
+// The picker's words for a post's type.
+const KINDS = { image: "photo", video: "video", carousel: "album" } as const;
+
+function names(flag: string, value: string): string[] {
+  const list = value
+    .split(",")
+    .map((name) => name.trim().replace(/^@/, "").toLowerCase())
+    .filter(Boolean);
+  if (!list.length) throw new UsageError(`--${flag} needs at least one value`);
+  return list;
+}
+
+// The posts --type and --author keep; every post when neither is given.
+export function post_filter(
+  flags: Record<string, string | boolean | undefined>,
+): (post: Post) => boolean {
+  const kinds =
+    flags["type"] === undefined
+      ? undefined
+      : names("type", String(flags["type"]));
+  const known: string[] = Object.values(KINDS);
+  const unknown = kinds?.find((kind) => !known.includes(kind));
+  if (unknown) {
+    throw new UsageError(
+      `Unknown --type "${unknown}"`,
+      "Use photo, video or album.",
+    );
+  }
+  const authors =
+    flags["author"] === undefined
+      ? undefined
+      : names("author", String(flags["author"]));
+  return (post) =>
+    (!kinds || kinds.includes(KINDS[post.type])) &&
+    (!authors || authors.includes(post.author.toLowerCase()));
+}
+
 function label(post: Post): string {
-  const kind = { image: "photo", video: "video", carousel: "album" }[post.type];
+  const kind = KINDS[post.type];
   const caption = (post.caption ?? "").split("\n")[0]?.trim() ?? "";
   const short =
     caption.length > CAPTION_WIDTH
@@ -216,7 +266,7 @@ export async function run_posts(argv: string[]): Promise<number> {
   }
   const choice = selection(flags);
   const dir = resolve_path(String(flags["out"] ?? "."));
-  const pager = new Pager(target);
+  const pager = new Pager(target, post_filter(flags));
 
   const spinner = spin(`Loading posts from ${target.name}`);
   await pager.more().finally(() => spinner.stop());
