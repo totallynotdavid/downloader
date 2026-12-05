@@ -112,8 +112,17 @@ see its saved posts, so a `sessionid` is required: without one it rejects with a
 the session's viewer and rejects with a `NetworkError` whose `statusCode` is
 `401` when they differ. The feed returns full media nodes, so every post with
 media carries `resolved` and `detail: true` costs no extra request. The feed
-gives no comment count, so `comments` is absent. Named collections are not
-listed.
+gives no comment count, so `comments` is absent.
+
+```ts
+const page = await listInstagramSaved("me", { cookies, collection: "179" });
+```
+
+`collection` lists one named collection instead, through
+`GET /api/v1/feed/collection/<id>/posts/?max_id=<cursor>`, 12 to a page, with
+the same checks and post shape. The ID is the number that ends the collection's
+URL, `instagram.com/<you>/saved/<name>/<id>/`; an ID that is not a number
+rejects with a `ParseError` before any request.
 
 ## Anonymous access
 

@@ -22,6 +22,15 @@ describe("account", () => {
     expect(account("instagram.com/natgeo/")?.private).toBeUndefined();
   });
 
+  test("reads a saved collection", () => {
+    const target = "https://www.instagram.com/natgeo/saved/trips/179/";
+    expect(named(target)).toBe(
+      "instagram natgeo @natgeo saved collection trips",
+    );
+    expect(account(target)?.private).toBe(true);
+    expect(named("instagram.com/natgeo/saved/trips/abc/")).toBeUndefined();
+  });
+
   test("reads Facebook pages and profiles", () => {
     expect(named("https://www.facebook.com/natgeo")).toBe(
       "facebook natgeo facebook.com/natgeo",
@@ -41,7 +50,7 @@ describe("account", () => {
     for (const target of [
       "https://www.instagram.com/p/C9QHtY2Pbor/",
       "https://www.instagram.com/explore/",
-      "https://www.instagram.com/natgeo/saved/trips/17900000000000000/",
+      "https://www.instagram.com/natgeo/saved/audio/",
       "https://www.instagram.com/natgeo/reels/",
       "https://www.facebook.com/natgeo/posts/123",
       "https://www.facebook.com/watch/?v=1",
