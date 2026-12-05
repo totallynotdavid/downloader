@@ -4,6 +4,7 @@ import { type CommandSpec, parse, UsageError } from "../args.ts";
 import { report, save_batch } from "../batch.ts";
 import { saved_posts } from "@totallynotdavid/downloader-shared";
 import { already_saved, resolve_url, save_media } from "../fetch-media.ts";
+import { record_metadata } from "../metadata.ts";
 import { json_ok, spin } from "../output.ts";
 
 export const OUT_FLAG = {
@@ -14,12 +15,19 @@ export const OUT_FLAG = {
   description: "Directory to save files in (default: current directory)",
 } as const;
 
+export const METADATA_FLAG = {
+  name: "metadata",
+  type: "boolean",
+  description:
+    "Append each saved post's caption, author, date and counts to posts.jsonl",
+} as const;
+
 export const get_spec: CommandSpec = {
   name: "get",
   usage: "<url...>",
   description:
     "Download the media of posts. - reads URLs from stdin, one per line.",
-  flags: [OUT_FLAG],
+  flags: [OUT_FLAG, METADATA_FLAG],
   examples: [
     "downloader https://www.instagram.com/p/Df147tCiAyB/",
     "downloader https://youtu.be/dQw4w9WgXcQ -o videos",
@@ -51,14 +59,16 @@ export async function run_get(argv: string[]): Promise<number> {
   }
   const dir = resolve_path(String(flags["out"] ?? "."));
   const json = Boolean(flags["json"]);
+  const metadata = Boolean(flags["metadata"]);
   const [first] = positionals;
   if (positionals.length === 1 && first !== "-") {
-    return get_one(first as string, dir, json);
+    return get_one(first as string, dir, json, metadata);
   }
 
   const piped = positionals.includes("-");
   const batch = await save_batch(expand(positionals), dir, {
     total: () => (piped ? undefined : positionals.length),
+    metadata,
   });
   if (batch.tried === 0) throw new UsageError("No URLs on stdin");
   const code = report(batch, dir);
@@ -67,7 +77,12 @@ export async function run_get(argv: string[]): Promise<number> {
 }
 
 // One URL keeps the plain envelope: its failure is the command's error.
-async function get_one(url: string, dir: string, json: boolean) {
+async function get_one(
+  url: string,
+  dir: string,
+  json: boolean,
+  metadata: boolean,
+) {
   const kept = await already_saved(url, dir, await saved_posts());
   if (kept) {
     if (json) json_ok(kept);
@@ -78,6 +93,7 @@ async function get_one(url: string, dir: string, json: boolean) {
     spinner.stop(),
   );
   const saved = await save_media(url, media, dir, cookies);
+  if (metadata) await record_metadata(dir, saved, media.meta);
   if (json) json_ok(saved, { platform: media.meta.platform });
   return 0;
 }

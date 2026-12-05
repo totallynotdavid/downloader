@@ -58,6 +58,10 @@ type Post = {
   thumbnail: string;
   media?: MediaItem[];
   timestamp?: number;
+  likes?: number;
+  comments?: number;
+  views?: number;
+  resolved?: MediaResult;
 };
 
 type PostPage = {
@@ -81,7 +85,11 @@ account with no posts returns `{ posts: [] }`.
 `url` is an Instagram reel URL for reels and a post URL for other items.
 `author` is the first author returned for that grid item, so a collab post can
 belong to another account. `caption` is absent when the post has no caption.
-`thumbnail` is the cover image URL.
+`thumbnail` is the cover image URL. `likes`, `comments` and `views` are present
+when the listing returns them; `views` is the play count. `resolved` is the
+`MediaResult` that `resolve(url)` would return, set when the listing already
+holds the full media, so a caller can download the post without resolving it
+again.
 
 ### Detail
 
@@ -102,8 +110,10 @@ returns the same `PostPage` as `listInstagramPosts`. Only the account itself can
 see its saved posts, so a `sessionid` is required: without one it rejects with a
 `BlockedError` before any request. The first page checks the username against
 the session's viewer and rejects with a `NetworkError` whose `statusCode` is
-`401` when they differ. The feed returns full media nodes, so `detail: true`
-costs no extra request. Named collections are not listed.
+`401` when they differ. The feed returns full media nodes, so every post with
+media carries `resolved` and `detail: true` costs no extra request. The feed
+gives no comment count, so `comments` is absent. Named collections are not
+listed.
 
 ## Anonymous access
 

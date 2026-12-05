@@ -182,6 +182,49 @@ describe("downloader <saved posts URL>", () => {
     expect(envelope.meta.user).toBe("acct");
   });
 
+  test("a resolved post skips resolve and --metadata records it", async () => {
+    await Bun.write(
+      join(config, "auth.json"),
+      JSON.stringify({ instagram: { cookies: { sessionid: "s" } } }),
+    );
+    const meta = {
+      title: "hi",
+      author: "acct",
+      platform: "instagram",
+      thumbnail: `${base}/thumb?sig=x`,
+      likes: 7,
+    };
+    listing = async () => ({
+      posts: [
+        {
+          ...(posts[0] as core.Post),
+          resolved: {
+            urls: [{ type: "image", url: base, filename: "a.jpg" }],
+            headers: {},
+            meta,
+          },
+        },
+      ],
+    });
+    const { code } = await run(saved_url, "--all", "--metadata", "-o", out);
+    expect(code).toBe(0);
+    expect(events).toEqual(["saved acct first s"]);
+    const lines = (await Bun.file(join(out, "posts.jsonl")).text())
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    expect(lines).toEqual([
+      {
+        url: "https://www.instagram.com/p/a/",
+        author: "acct",
+        platform: "instagram",
+        likes: 7,
+        files: ["a.jpg"],
+        saved_at: expect.any(String),
+      },
+    ]);
+  });
+
   test("without a saved session it asks for a login before any request", async () => {
     const { code, envelope } = await run(saved_url, "--list");
     expect(code).toBe(1);

@@ -153,7 +153,9 @@ describe("signed-in failures", () => {
 
 function feed(codes: string[], next: string | null) {
   return Response.json({
-    items: codes.map((code) => ({ media: node(code) })),
+    items: codes.map((code) => ({
+      media: { ...node(code), like_count: 7, play_count: 40, taken_at: 1700 },
+    })),
     more_available: next !== null,
     next_max_id: next,
   });
@@ -201,6 +203,30 @@ describe("saved posts", () => {
     expect(next.cursor).toBeUndefined();
     expect(calls.map((c) => c.url)).toEqual([
       "https://www.instagram.com/api/v1/feed/saved/posts/?max_id=next%2F%3D",
+    ]);
+  });
+
+  test("each saved post arrives resolved, with its counts", async () => {
+    serve_saved();
+    const { posts } = await listInstagramSaved("viewer", { cookies: SESSION });
+    const [post] = posts;
+    expect(post).toMatchObject({ likes: 7, views: 40 });
+    expect(post?.resolved?.urls).toEqual([
+      {
+        type: "image",
+        url: "https://cdn.test/S1.jpg",
+        filename: "instagram-S1.jpg",
+      },
+    ]);
+    expect(post?.resolved?.meta).toMatchObject({
+      author: "natgeo",
+      likes: 7,
+      views: 40,
+      timestamp: 1700,
+    });
+    expect(calls.map((c) => c.url)).toEqual([
+      "https://www.instagram.com/",
+      "https://www.instagram.com/api/v1/feed/saved/posts/",
     ]);
   });
 

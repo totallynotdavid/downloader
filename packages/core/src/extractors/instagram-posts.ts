@@ -59,6 +59,9 @@ export function to_post(node: MediaNode): Post {
     thumbnail,
   };
   if (node.caption?.text) post.caption = node.caption.text;
+  if (node.like_count !== undefined) post.likes = node.like_count;
+  if (node.comment_count !== undefined) post.comments = node.comment_count;
+  if (node.play_count !== undefined) post.views = node.play_count;
   return post;
 }
 
