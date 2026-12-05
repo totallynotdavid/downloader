@@ -63,14 +63,34 @@ function instagram_saved(handle: string): Account {
   };
 }
 
-// instagram.com/<user>/saved/ and its all-posts tab. A named collection is
-// not listed.
-function is_saved(segments: string[]): boolean {
-  const [, section, tab] = segments;
-  if (section !== "saved") return false;
-  return (
-    segments.length === 2 || (segments.length === 3 && tab === "all-posts")
-  );
+function instagram_collection(
+  handle: string,
+  slug: string,
+  collection: string,
+): Account {
+  return {
+    platform: "instagram",
+    handle,
+    name: `@${handle} saved collection ${slug}`,
+    list: (user, options) =>
+      listInstagramSaved(user, { ...options, collection }),
+    private: true,
+  };
+}
+
+// instagram.com/<user>/saved/, its all-posts tab, and a named collection at
+// /saved/<slug>/<id>/.
+function saved(segments: string[]): Account | undefined {
+  const [handle = "", section, slug, id] = segments;
+  if (section !== "saved") return undefined;
+  if (segments.length === 2) return instagram_saved(handle);
+  if (segments.length === 3 && slug === "all-posts") {
+    return instagram_saved(handle);
+  }
+  if (segments.length === 4 && slug && id && /^\d+$/.test(id)) {
+    return instagram_collection(handle, slug, id);
+  }
+  return undefined;
 }
 
 function facebook(handle: string, path: string): Account {
@@ -104,7 +124,7 @@ export function account(target: string): Account | undefined {
   if (host === "instagram.com") {
     if (INSTAGRAM_SECTIONS.has(first)) return undefined;
     if (segments.length === 1) return instagram(first);
-    return is_saved(segments) ? instagram_saved(first) : undefined;
+    return saved(segments);
   }
   if (host !== "facebook.com" && host !== "fb.com") return undefined;
   if (first === "profile.php") {

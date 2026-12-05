@@ -1,7 +1,10 @@
 export { resolve } from "./resolve.ts";
 export { listFacebookPosts } from "./extractors/facebook-posts.ts";
 export { listInstagramPosts } from "./extractors/instagram-posts.ts";
-export { listInstagramSaved } from "./extractors/instagram-saved.ts";
+export {
+  listInstagramSaved,
+  type SavedOptions,
+} from "./extractors/instagram-saved.ts";
 export { getInstagramViewer } from "./extractors/instagram-session.ts";
 
 export type {

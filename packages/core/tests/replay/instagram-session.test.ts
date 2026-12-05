@@ -230,6 +230,37 @@ describe("saved posts", () => {
     ]);
   });
 
+  test("a named collection pages its own feed by max_id", async () => {
+    serve_saved();
+    const first = await listInstagramSaved("viewer", {
+      cookies: SESSION,
+      collection: "179",
+    });
+    expect(first.posts.map((p) => p.shortcode)).toEqual(["S1", "S2"]);
+    const next = await listInstagramSaved("viewer", {
+      cookies: SESSION,
+      collection: "179",
+      cursor: "next/=",
+    });
+    expect(first.cursor).toBe("next/=");
+    expect(next.posts.map((p) => p.shortcode)).toEqual(["S3"]);
+    expect(calls.map((c) => c.url)).toEqual([
+      "https://www.instagram.com/",
+      "https://www.instagram.com/api/v1/feed/collection/179/posts/",
+      "https://www.instagram.com/api/v1/feed/collection/179/posts/?max_id=next%2F%3D",
+    ]);
+  });
+
+  test("a collection ID that is not a number is refused", async () => {
+    serve_saved();
+    const bad = listInstagramSaved("viewer", {
+      cookies: SESSION,
+      collection: "../saved",
+    });
+    await expect(bad).rejects.toBeInstanceOf(ParseError);
+    expect(calls).toEqual([]);
+  });
+
   test("another account's saved posts are refused before the feed", async () => {
     serve_saved();
     const other = listInstagramSaved("natgeo", { cookies: SESSION });

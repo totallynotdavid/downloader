@@ -86,9 +86,16 @@ downloader https://www.instagram.com/<you>/saved/all-posts/ --all -o saved
 saved, newest save first, with the same picker and flags as an account. Only the
 account itself can see them, so this target uses the saved session from the
 first request and fails with `not_logged_in` without one. A URL that names a
-different account than the session fails with `login_required`. A named
-collection, `/saved/<name>/<id>/`, is not supported. The saved feed already
-holds each post's media, so a saved post downloads without a second request.
+different account than the session fails with `login_required`. The saved feed
+already holds each post's media, so a saved post downloads without a second
+request.
+
+```sh
+downloader https://www.instagram.com/<you>/saved/<name>/<id>/ --all -o trips
+```
+
+A named collection lists only its posts. Copy its URL from the Saved page in the
+browser: the URL ends in the collection's ID.
 
 ## Keep post metadata
 

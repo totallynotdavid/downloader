@@ -32,27 +32,39 @@ async function check_owner(
   }
 }
 
-// Lists the posts an account saved. Only the account itself can see them, so
-// this needs its session. Feed items carry full media, so every post comes
-// resolved and detail costs no extra request. An item without media is left
-// for resolve. The cursor is the feed's own max_id.
+export type SavedOptions = ListPostsOptions & {
+  // A named collection's ID, the number that ends its URL.
+  collection?: string;
+};
+
+// Lists the posts an account saved, or one of its named collections. Only the
+// account itself can see them, so this needs its session. Feed items carry
+// full media, so every post comes resolved and detail costs no extra request.
+// An item without media is left for resolve. The cursor is the feed's own
+// max_id.
 export async function listInstagramSaved(
   username: string,
-  options: ListPostsOptions = {},
+  options: SavedOptions = {},
 ): Promise<PostPage> {
   const handle = username.replace(/^@/, "");
   if (!USERNAME_REGEX.test(handle)) {
     throw new ParseError("Invalid username", "instagram");
+  }
+  if (options.collection !== undefined && !/^\d+$/.test(options.collection)) {
+    throw new ParseError("Invalid collection", "instagram");
   }
   if (!has_session(options)) {
     throw new BlockedError("Saved posts need an Instagram session", 401);
   }
   if (!options.cursor) await check_owner(handle, options);
 
+  const feed_path = options.collection
+    ? `/api/v1/feed/collection/${options.collection}/posts/`
+    : "/api/v1/feed/saved/posts/";
   const query = options.cursor
     ? `?max_id=${encodeURIComponent(options.cursor)}`
     : "";
-  const res = await session_get(`${ORIGIN}/api/v1/feed/saved/posts/${query}`, {
+  const res = await session_get(`${ORIGIN}${feed_path}${query}`, {
     ...options,
     headers: session_headers(options, `${ORIGIN}/${handle}/saved/all-posts/`),
   });
