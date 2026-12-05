@@ -17,6 +17,7 @@ export interface MediaNode {
   taken_at?: number | null;
   like_count?: number;
   comment_count?: number;
+  play_count?: number;
   user?: { username?: string };
   caption?: { text?: string } | null;
   display_uri?: string;
@@ -101,7 +102,11 @@ export default async function resolve(
     throw new ParseError("Could not parse post shortcode", "instagram");
   }
 
-  const node = await fetch_media_node(shortcode, options);
+  return node_result(await fetch_media_node(shortcode, options), shortcode);
+}
+
+// The result resolve returns for a media node, wherever the node came from.
+export function node_result(node: MediaNode, shortcode: string): MediaResult {
   const items = media_items(node, shortcode);
   if (items.length === 0) {
     throw new ParseError("No media found", "instagram");
@@ -118,6 +123,7 @@ export default async function resolve(
   if (node.taken_at) meta.timestamp = node.taken_at;
   if (node.like_count !== undefined) meta.likes = node.like_count;
   if (node.comment_count !== undefined) meta.comments = node.comment_count;
+  if (node.play_count !== undefined) meta.views = node.play_count;
 
   return {
     urls: items,

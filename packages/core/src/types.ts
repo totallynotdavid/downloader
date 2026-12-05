@@ -49,6 +49,11 @@ export type Post = {
   thumbnail: string;
   media?: MediaItem[];
   timestamp?: number;
+  likes?: number;
+  comments?: number;
+  views?: number;
+  // What resolve(url) would return, when the listing already holds it.
+  resolved?: MediaResult;
 };
 
 export type PostPage = {

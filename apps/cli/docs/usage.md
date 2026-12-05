@@ -76,7 +76,22 @@ saved, newest save first, with the same picker and flags as an account. Only the
 account itself can see them, so this target uses the saved session from the
 first request and fails with `not_logged_in` without one. A URL that names a
 different account than the session fails with `login_required`. A named
-collection, `/saved/<name>/<id>/`, is not supported.
+collection, `/saved/<name>/<id>/`, is not supported. The saved feed already
+holds each post's media, so a saved post downloads without a second request.
+
+## Keep post metadata
+
+```sh
+downloader @natgeo --limit 5 --metadata -o natgeo
+```
+
+`--metadata` appends one JSON line per downloaded post to `posts.jsonl` in the
+output directory. A line holds `url`, `author`, `platform`, `description` (the
+caption), `timestamp` in Unix seconds, the counts the platform returned
+(`likes`, `comments`, `views`, `shares`, `reposts`), `files` and `saved_at`.
+Counts change over time, and `saved_at` dates them. A post already in the
+download history is skipped and writes no line. `get` and account listings take
+the flag.
 
 ## Log in to Instagram
 

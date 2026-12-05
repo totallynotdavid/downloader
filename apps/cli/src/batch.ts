@@ -1,4 +1,6 @@
+import type { Post } from "@totallynotdavid/downloader";
 import { describe } from "./errors.ts";
+import { record_metadata } from "./metadata.ts";
 import {
   already_saved,
   resolve_url,
@@ -31,12 +33,15 @@ export type BatchOptions = {
   total: () => number | undefined;
   // A session the source already needed, such as the one that listed posts.
   cookies?: () => Cookies | undefined;
+  // Appends each saved post's metadata to posts.jsonl in dir.
+  metadata?: boolean;
 };
 
-// Resolves and saves each post in order. Once a post needed the saved
-// session, the rest start with it instead of failing anonymously first.
+// Resolves and saves each post in order. A listed post that arrives resolved
+// skips resolve. Once a post needed the saved session, the rest start with it
+// instead of failing anonymously first.
 export async function save_batch(
-  urls: AsyncIterable<string> | Iterable<string>,
+  targets: AsyncIterable<string | Post> | Iterable<string | Post>,
   dir: string,
   options: BatchOptions,
 ): Promise<Batch> {
@@ -45,7 +50,9 @@ export async function save_batch(
   let tried = 0;
   let session: Cookies | undefined;
   const history = await saved_posts();
-  for await (const url of urls) {
+  for await (const target of targets) {
+    const url = typeof target === "string" ? target : target.url;
+    const listed = typeof target === "string" ? undefined : target.resolved;
     const total = options.total();
     log(color.dim(`[${++tried}${total ? `/${total}` : ""}] ${url}`));
     const kept = await already_saved(url, dir, history);
@@ -54,13 +61,13 @@ export async function save_batch(
       continue;
     }
     try {
-      const { media, cookies } = await resolve_url(
-        url,
-        session ?? options.cookies?.(),
-      );
+      const { media, cookies } = listed
+        ? { media: listed, cookies: options.cookies?.() }
+        : await resolve_url(url, session ?? options.cookies?.());
       session = cookies ?? session;
       const post = await save_media(url, media, dir, cookies);
       saved.push(post);
+      if (options.metadata) await record_metadata(dir, post, media.meta);
       // A post listed twice in one batch is saved once.
       history.set(history_key(url), {
         url,

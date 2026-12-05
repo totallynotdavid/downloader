@@ -1,6 +1,6 @@
 import { BlockedError, NetworkError, ParseError } from "../errors.ts";
 import type { ListPostsOptions, PostPage } from "../types.ts";
-import type { MediaNode } from "./instagram.ts";
+import { type MediaNode, media_items, node_result } from "./instagram.ts";
 import { set_detail, to_post, USERNAME_REGEX } from "./instagram-posts.ts";
 import {
   has_session,
@@ -33,8 +33,9 @@ async function check_owner(
 }
 
 // Lists the posts an account saved. Only the account itself can see them, so
-// this needs its session. Feed items carry full media, so detail costs no
-// extra request. The cursor is the feed's own max_id.
+// this needs its session. Feed items carry full media, so every post comes
+// resolved and detail costs no extra request. An item without media is left
+// for resolve. The cursor is the feed's own max_id.
 export async function listInstagramSaved(
   username: string,
   options: ListPostsOptions = {},
@@ -63,12 +64,14 @@ export async function listInstagramSaved(
   const nodes = feed.items
     .map((item) => item.media)
     .filter((node): node is MediaNode => Boolean(node));
-  const posts = nodes.map(to_post);
-  if (options.detail) {
-    for (const [i, post] of posts.entries()) {
-      set_detail(post, nodes[i] as MediaNode);
+  const posts = nodes.map((node) => {
+    const post = to_post(node);
+    if (media_items(node, post.shortcode).length) {
+      post.resolved = node_result(node, post.shortcode);
     }
-  }
+    if (options.detail) set_detail(post, node);
+    return post;
+  });
 
   const page: PostPage = { posts };
   if (feed.more_available && feed.next_max_id) page.cursor = feed.next_max_id;

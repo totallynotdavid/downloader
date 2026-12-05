@@ -9,7 +9,7 @@ import {
 import { type CommandSpec, parse, UsageError } from "../args.ts";
 import { report, save_batch } from "../batch.ts";
 import { color, data, interactive, json_ok, log, spin } from "../output.ts";
-import { OUT_FLAG } from "./get.ts";
+import { METADATA_FLAG, OUT_FLAG } from "./get.ts";
 
 export const posts_spec: CommandSpec = {
   name: "posts",
@@ -18,6 +18,7 @@ export const posts_spec: CommandSpec = {
     "List an Instagram or Facebook account's posts and download the ones you pick.",
   flags: [
     OUT_FLAG,
+    METADATA_FLAG,
     { name: "all", type: "boolean", description: "Download every post" },
     {
       name: "limit",
@@ -225,9 +226,10 @@ export async function run_posts(argv: string[]): Promise<number> {
   }
 
   const posts = await choose(pager, choice);
-  const batch = await save_batch(urls(posts), dir, {
+  const batch = await save_batch(posts, dir, {
     total: () => progress_total(posts, pager, choice),
     cookies: () => pager.cookies,
+    metadata: Boolean(flags["metadata"]),
   });
   if (batch.tried === 0) {
     log("No posts selected.");
@@ -239,10 +241,6 @@ export async function run_posts(argv: string[]): Promise<number> {
     json_ok(batch.saved, { ...envelope(target), failed: batch.failed });
   }
   return code;
-}
-
-async function* urls(posts: AsyncIterable<Post> | Post[]) {
-  for await (const post of posts) yield post.url;
 }
 
 // A streamed selection knows its total only once the account is fully listed
