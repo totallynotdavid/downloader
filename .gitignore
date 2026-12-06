@@ -2,6 +2,8 @@ node_modules
 logs
 dist
 coverage
+site/src
 
 *.ps1
+!apps/cli/install.ps1
 .env

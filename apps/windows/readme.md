@@ -5,7 +5,7 @@ account as `@name` to pick posts from a grid. The window shows the download
 queue with progress, the history, the target folder and the Instagram sign-in.
 
 The app is C# and WinUI 3, packaged as MSIX. It runs the compiled CLI as
-`downloader serve` and speaks the protocol in [serve.md](../cli/docs/serve.md).
+`downloader serve` and speaks the protocol in [serve.md](../../docs/serve.md).
 The package also puts `downloader.exe` on the PATH through an execution alias.
 
 ## Build

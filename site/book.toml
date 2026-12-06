@@ -1,0 +1,12 @@
+[book]
+title = "downloader"
+language = "en"
+src = "src"
+
+[build]
+build-dir = "dist"
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/totallynotdavid/downloader"
+site-url = "/"

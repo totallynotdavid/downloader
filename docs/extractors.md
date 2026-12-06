@@ -1,8 +1,8 @@
 # Writing an extractor
 
 An extractor turns one platform's post URL into a `MediaResult`. Each platform
-has a module in [`src/extractors/`](../src/extractors/), and
-[`src/router.ts`](../src/router.ts) selects one by hostname.
+has a module in [`src/extractors/`](../packages/core/src/extractors/), and
+[`src/router.ts`](../packages/core/src/router.ts) selects one by hostname.
 
 ```text
 resolve(url) -> route(url) -> extractor(url, options) -> MediaResult
@@ -13,7 +13,7 @@ resolve(url) -> route(url) -> extractor(url, options) -> MediaResult
 1. Create `src/extractors/<platform>.ts`.
 2. Register each supported hostname in `src/router.ts`.
 3. Add fixtures and cassettes. See [Tests and cassettes](./testing.md).
-4. Add the URL forms to [Using the library](./usage.md#supported-urls).
+4. Add the URL forms to [Using the library](./library.md#supported-urls).
 
 ## Extractor shape
 
@@ -81,8 +81,9 @@ const EXTRACTORS = new Map<string, ExtractorFn>([
 
 ## Contracts
 
-- Use `http_get` and `http_post` from [`src/http.ts`](../src/http.ts). Pass
-  `options` through so the caller's timeout and headers apply.
+- Use `http_get` and `http_post` from
+  [`src/http.ts`](../packages/core/src/http.ts). Pass `options` through so the
+  caller's timeout and headers apply.
 - Throw `ParseError` with the platform name when the URL or response is not
   usable. Rethrow `NetworkError` and `ParseError`; wrap other errors in a
   `ParseError`.
@@ -96,4 +97,4 @@ const EXTRACTORS = new Map<string, ExtractorFn>([
 - Keep platform extractors independent. The Instagram modules share their
   GraphQL client and media parser.
 
-Code style is in [Contributing](../../../.github/CONTRIBUTING.md#code-style).
+Code style is in [Contributing](../.github/CONTRIBUTING.md#code-style).

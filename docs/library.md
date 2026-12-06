@@ -12,7 +12,8 @@ console.log(result.meta.author, result.urls.length);
 
 ## The result
 
-The public types are declared in [`src/types.ts`](../src/types.ts).
+The public types are declared in
+[`src/types.ts`](../packages/core/src/types.ts).
 
 ```typescript
 type MediaResult = {

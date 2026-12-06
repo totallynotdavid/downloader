@@ -10,6 +10,8 @@ tests/fixtures.ts -> runner -> transport -> cassette -> snapshot
 
 ## Commands
 
+Run these in [`packages/core`](../packages/core).
+
 | Command                     | Purpose                                                                         |
 | --------------------------- | ------------------------------------------------------------------------------- |
 | `bun run test`              | Replay cassettes and assert snapshots.                                          |
@@ -19,8 +21,8 @@ tests/fixtures.ts -> runner -> transport -> cassette -> snapshot
 | `bun run eval:live`         | Check the Instagram fixtures against the live site. See [Live eval](./eval.md). |
 
 The optional platform filters for `record` and `eval` match the keys in
-[`tests/fixtures.ts`](../tests/fixtures.ts). The test command runs the files in
-[`tests/replay/`](../tests/replay/).
+[`tests/fixtures.ts`](../packages/core/tests/fixtures.ts). The test command runs
+the files in [`tests/replay/`](../packages/core/tests/replay/).
 
 ## Review a parser change
 
@@ -34,7 +36,8 @@ platform response change.
 
 ## Fixtures
 
-[`tests/fixtures.ts`](../tests/fixtures.ts) holds two fixture sets:
+[`tests/fixtures.ts`](../packages/core/tests/fixtures.ts) holds two fixture
+sets:
 
 - `SAMPLES` maps each platform to named post URLs.
 - `ACCOUNTS` maps Instagram accounts to page counts and optional detail mode.
@@ -46,8 +49,8 @@ correct.
 
 ## Replay transport
 
-[`tests/support/transport.ts`](../tests/support/transport.ts) replaces
-`globalThis.fetch` in replay and record modes.
+[`tests/support/transport.ts`](../packages/core/tests/support/transport.ts)
+replaces `globalThis.fetch` in replay and record modes.
 
 ```text
 extractor -> src/http.ts -> fetch -> transport
