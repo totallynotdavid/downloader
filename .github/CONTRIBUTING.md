@@ -48,10 +48,12 @@ a tag. The tag prefix names the package. `downloader-v1.3.0` publishes
 `packages/core` to npm and creates its GitHub release. `downloader-cli-v0.3.0`
 creates a GitHub release for `apps/cli` with `downloader-cli.tgz`, a compressed
 binary for each target and a `SHA256SUMS` file.
-[`install.sh`](../apps/cli/install.sh) installs from those releases. The
-workflow also runs on every pull request to `master` and on manual runs. Those
-runs check both packages, pack them and compile the binaries as a tag would, and
-skip only the npm publish and the GitHub release.
+[`install.sh`](../apps/cli/install.sh) and
+[`install.ps1`](../apps/cli/install.ps1) install from those releases. The site
+serves both at `https://downloader.rising.sh`. The workflow also runs on every
+pull request to `master` and on manual runs. Those runs check both packages,
+pack them and compile the binaries as a tag would, and skip only the npm publish
+and the GitHub release.
 
 To release a package:
 
@@ -75,6 +77,15 @@ token. To set it up for a fork:
 2. On npmjs.com open the package, then Settings, then Trusted publisher, and
    choose GitHub Actions. Enter the repository owner, the repository name, the
    workflow filename `release.yml` and the environment `publishing`.
+
+## Docs and site
+
+[`docs/`](../docs/readme.md) holds the manual. `bun run site` builds it with
+mdbook into `site/dist`, next to the two install scripts. The
+[site workflow](workflows/site.yml) builds on every pull request that touches
+those files and deploys to `downloader.rising.sh` on a push to `master`. The
+deploy needs the repository secrets `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID`.
 
 ## Code style
 
@@ -105,10 +116,10 @@ instagram: add account post listing
 
 ## Where to read next
 
-- [Library documentation index](../packages/core/docs/readme.md)
-- [Architecture](../packages/core/docs/architecture.md)
-- [Writing an extractor](../packages/core/docs/extractors.md)
-- [Tests and cassettes](../packages/core/docs/testing.md)
-- [Live eval](../packages/core/docs/eval.md)
+- [Manual](../docs/readme.md)
+- [Architecture](../docs/architecture.md)
+- [Writing an extractor](../docs/extractors.md)
+- [Tests and cassettes](../docs/testing.md)
+- [Live eval](../docs/eval.md)
 - [Command line tool](../apps/cli/readme.md)
 - [Windows app](../apps/windows/readme.md)

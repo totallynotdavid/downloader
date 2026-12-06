@@ -1,0 +1,10 @@
+{
+  "name": "downloader",
+  "account_id": "87dbfa4b79d775c28dda68b15f58a0cb",
+  "compatibility_date": "2026-11-12",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+  "routes": [{ "pattern": "downloader.rising.sh", "custom_domain": true }],
+}

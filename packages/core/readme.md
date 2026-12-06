@@ -6,16 +6,9 @@ fetch the returned media with the returned headers. The library parses public
 responses; it does not download files or run a browser. For Instagram it can use
 a session you pass in, but it never logs in itself.
 
-To download from the terminal, use the command line tool,
-[`@totallynotdavid/downloader-cli`](https://github.com/totallynotdavid/downloader/tree/master/apps/cli#readme).
-
-## Install
-
 ```sh
 npm install @totallynotdavid/downloader
 ```
-
-## Resolve a post
 
 ```typescript
 import { writeFile } from "node:fs/promises";
@@ -33,21 +26,20 @@ for (const item of result.urls) {
 `result.urls` contains the media. `result.headers` contains headers required by
 the media host. `result.meta` contains the post metadata.
 
-The supported platform URL forms are listed in
-[Using the library](docs/usage.md). `listInstagramPosts` lists an Instagram
-account's posts, `listInstagramSaved` the session account's saved posts, and
-`listFacebookPosts` a Facebook page's.
+## Features
 
-## Documentation
+- Resolves Instagram, TikTok, YouTube, X, Reddit, Facebook, Pinterest and Imgur
+  posts.
+- Lists an Instagram account's posts, the posts a session saved, a saved
+  collection and a post's comments, and a Facebook page's posts.
+- Throws typed errors for blocks, missing posts and parse failures.
+- Has no runtime dependencies.
 
-- [Using the library](docs/usage.md) covers the result, options, and supported
-  URL forms.
-- [Instagram](docs/instagram.md) covers post resolution and account listing.
-- [Errors](docs/errors.md) covers the exported error classes.
-- [Architecture](docs/architecture.md) maps the source modules and request path.
-
+The [manual](https://downloader.rising.sh/library.html) covers the result,
+options, URL forms and errors. To download from the terminal, use the
+[command line tool](https://github.com/totallynotdavid/downloader#readme).
 [Contributing](https://github.com/totallynotdavid/downloader/blob/master/.github/CONTRIBUTING.md)
-covers local setup and checks.
+covers setup and checks.
 
 ## License
 

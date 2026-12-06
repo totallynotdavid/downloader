@@ -25,9 +25,9 @@ and comes back on the reply. Requests run concurrently, so replies arrive in the
 order they finish.
 
 A reply is `{id, ok: true, data}` or `{id, ok: false, error: {code, message}}`.
-The codes are the ones `--json` prints (see [Output](usage.md#output)), plus
-`bad_request` for a line that is not JSON (its `id` is `null`) and `no_method`
-for an unknown method.
+The codes are the ones `--json` prints (see [Script the command](output.md)),
+plus `bad_request` for a line that is not JSON (its `id` is `null`) and
+`no_method` for an unknown method.
 
 An event is `{event, data}`.
 

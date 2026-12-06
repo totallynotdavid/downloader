@@ -11,7 +11,9 @@
     "check": "bun run lint && bun run --filter './packages/core' check && bun run --filter './packages/shared' check && bun run --filter './apps/cli' check",
     "fix": "oxlint --fix && oxfmt",
     "lint": "oxlint && oxfmt --check",
-    "test": "bun run --filter './packages/*' --filter './apps/cli' test"
+    "test": "bun run --filter './packages/*' --filter './apps/cli' test",
+    "site": "bun site/build.ts",
+    "site:deploy": "bun run site && bunx wrangler@4.171.0 deploy -c site/wrangler.jsonc"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

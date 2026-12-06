@@ -1,7 +1,8 @@
 # Live eval
 
-[`scripts/eval.ts`](../scripts/eval.ts) runs the fixtures and prints each
-result. Replay is the default. The `--live` flag sends requests to platforms.
+[`scripts/eval.ts`](../packages/core/scripts/eval.ts) runs the fixtures and
+prints each result. Replay is the default. The `--live` flag sends requests to
+platforms.
 
 | Command                   | Mode                                                |
 | ------------------------- | --------------------------------------------------- |

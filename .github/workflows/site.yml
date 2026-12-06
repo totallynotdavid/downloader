@@ -1,0 +1,49 @@
+name: site
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "master"
+    paths:
+      - "docs/**"
+      - "site/**"
+      - "apps/cli/install.sh"
+      - "apps/cli/install.ps1"
+      - ".github/workflows/site.yml"
+  pull_request:
+    branches:
+      - "master"
+    paths:
+      - "docs/**"
+      - "site/**"
+      - "apps/cli/install.sh"
+      - "apps/cli/install.ps1"
+      - ".github/workflows/site.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - run: bun run site
+
+      - name: Deploy
+        if: github.event_name != 'pull_request'
+        run: bunx wrangler@4.171.0 deploy -c site/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

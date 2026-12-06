@@ -7,7 +7,7 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace Downloader.Engine;
 
-// Client of `downloader serve`, the protocol in apps/cli/docs/serve.md.
+// Client of `downloader serve`, the protocol in docs/serve.md.
 // Replies complete their call's task on the reader thread; Progressed and
 // Stopped fire there too, so a UI marshals them to its own thread.
 public sealed class EngineClient : IAsyncDisposable

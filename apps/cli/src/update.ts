@@ -4,9 +4,8 @@ import { color, debug, log } from "./output.ts";
 
 const RELEASES =
   "https://api.github.com/repos/totallynotdavid/downloader/releases?per_page=50";
-const RELEASE_PAGE = "https://github.com/totallynotdavid/downloader/releases";
-const INSTALL =
-  "curl -fsSL https://raw.githubusercontent.com/totallynotdavid/downloader/master/apps/cli/install.sh | sh";
+const INSTALL = "curl -fsSL https://downloader.rising.sh/install.sh | sh";
+const INSTALL_WINDOWS = "irm https://downloader.rising.sh/install.ps1 | iex";
 const TAG = /^downloader-cli-v(\d+)\.(\d+)\.(\d+)$/;
 const CHECK_EVERY_MS = 24 * 60 * 60 * 1000;
 // The check runs beside the command and a slow network must not hold the
@@ -48,8 +47,7 @@ function notice(latest: string): void {
   const current = parse_tag(`downloader-cli-v${pkg.version}`);
   const found = parse_tag(`downloader-cli-v${latest}`);
   if (!current || !found || !newer(found, current)) return;
-  const how =
-    process.platform === "win32" ? `Download it from ${RELEASE_PAGE}` : INSTALL;
+  const how = process.platform === "win32" ? INSTALL_WINDOWS : INSTALL;
   log("");
   log(
     `${color.yellow("Update available:")} ${pkg.version} → ${color.green(latest)}`,

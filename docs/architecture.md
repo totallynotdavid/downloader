@@ -1,7 +1,8 @@
 # Architecture
 
 The package accepts a public post URL and returns a normalized `MediaResult`.
-The public entry points are exported from [`src/index.ts`](../src/index.ts).
+Paths are relative to [`packages/core`](../packages/core). The public entry
+points are exported from [`src/index.ts`](../packages/core/src/index.ts).
 
 ## Request path
 
@@ -14,15 +15,16 @@ resolve(url, options)
   -> MediaResult
 ```
 
-[`src/resolve.ts`](../src/resolve.ts) selects an extractor through
-[`src/router.ts`](../src/router.ts). The router removes a leading `www.` and
-matches the hostname. Pinterest also accepts subdomains. An unmatched hostname
-produces `PlatformNotSupportedError`.
+[`src/resolve.ts`](../packages/core/src/resolve.ts) selects an extractor through
+[`src/router.ts`](../packages/core/src/router.ts). The router removes a leading
+`www.` and matches the hostname. Pinterest also accepts subdomains. An unmatched
+hostname produces `PlatformNotSupportedError`.
 
 The extractor parses the platform response into the common types in
-[`src/types.ts`](../src/types.ts). [`src/http.ts`](../src/http.ts) supplies
-default request headers, applies the per-request timeout, and turns failed HTTP
-responses into `NetworkError`.
+[`src/types.ts`](../packages/core/src/types.ts).
+[`src/http.ts`](../packages/core/src/http.ts) supplies default request headers,
+applies the per-request timeout, and turns failed HTTP responses into
+`NetworkError`.
 
 ## Source map
 
@@ -42,12 +44,12 @@ responses into `NetworkError`.
 
 ## Instagram listing
 
-[`src/extractors/instagram-posts.ts`](../src/extractors/instagram-posts.ts) uses
-the Instagram extractor's shared media lookup for `detail: true`. It validates
-the username before the first request, returns pages of up to 12 posts, and uses
-the returned cursor for later pages.
+[`src/extractors/instagram-posts.ts`](../packages/core/src/extractors/instagram-posts.ts)
+uses the Instagram extractor's shared media lookup for `detail: true`. It
+validates the username before the first request, returns pages of up to 12
+posts, and uses the returned cursor for later pages.
 
-[`src/extractors/instagram-session.ts`](../src/extractors/instagram-session.ts)
+[`src/extractors/instagram-session.ts`](../packages/core/src/extractors/instagram-session.ts)
 holds the signed-in path. It reads the request tokens and the viewer from the
 signed-in home page, builds the cookie and same-origin headers, and reads a post
 from the v1 media API. The listing and the post extractor switch to it when the
@@ -55,6 +57,7 @@ options carry a `sessionid` cookie.
 
 ## Build boundary
 
-[`bunup.config.ts`](../bunup.config.ts) builds `src/index.ts` into
+[`bunup.config.ts`](../packages/core/bunup.config.ts) builds `src/index.ts` into
 `dist/index.js` and `dist/index.d.ts`. The package publishes `dist`,
-`readme.md`, and `LICENSE`, as declared in [`package.json`](../package.json).
+`readme.md`, and `LICENSE`, as declared in
+[`package.json`](../packages/core/package.json).

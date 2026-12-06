@@ -2,7 +2,7 @@
 
 `resolve`, `listInstagramPosts` and `listFacebookPosts` can reject with one of
 the four error classes exported from the package root. Their implementations are
-in [`src/errors.ts`](../src/errors.ts).
+in [`src/errors.ts`](../packages/core/src/errors.ts).
 
 ```text
 Error
